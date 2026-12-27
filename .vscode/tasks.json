@@ -1,0 +1,8 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "1. Install (first time)", "type": "shell", "command": "npm.cmd install", "linux": { "command": "npm install" }, "osx": { "command": "npm install" }, "problemMatcher": [] },
+    { "label": "2. Play (dev server)", "type": "shell", "command": "npm.cmd run dev", "linux": { "command": "npm run dev" }, "osx": { "command": "npm run dev" }, "problemMatcher": [], "group": { "kind": "build", "isDefault": true } },
+    { "label": "3. Build for publishing", "type": "shell", "command": "npm.cmd run build", "linux": { "command": "npm run build" }, "osx": { "command": "npm run build" }, "problemMatcher": [] }
+  ]
+}

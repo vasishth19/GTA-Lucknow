@@ -1,0 +1,23 @@
+.screen { position: fixed; inset: 0; z-index: 20; }
+.menu { background: linear-gradient(90deg, #090d16f2 0%, #090d16b0 38%, transparent 68%); padding: 7vh 7vw; display: flex; flex-direction: column; justify-content: center; gap: 36px; }
+.brand small { letter-spacing: 6px; color: #e3a44a; }
+.brand h1 { font-size: clamp(44px, 7vw, 92px); line-height: .95; font-weight: 900; font-style: italic; }
+.brand h1 span { display: block; color: #6fd3ff; text-shadow: 0 6px 30px #1b8fd088; }
+.brand p { font-size: 18px; margin-top: 10px; }
+.menu nav { display: flex; flex-direction: column; gap: 10px; width: 260px; }
+.menu nav button { text-align: left; font-size: 18px; font-weight: 700; padding: 12px 18px; }
+.menu .side { left: auto; right: 4vw; transform: translateY(-50%); }
+.menu footer { position: absolute; bottom: 14px; left: 7vw; font-size: 11px; opacity: .6; }
+.loading { background: radial-gradient(circle at 50% 40%, #3a2740, #0b0f17 70%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+.loading h2 { font-size: 30px; color: #e3a44a; }
+.bar { width: min(420px, 70vw); height: 8px; background: #ffffff1c; border-radius: 4px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, #e3a44a, #6fd3ff); }
+.tip { opacity: .65; font-size: 14px; }
+.pause { background: #060a12d0; display: flex; gap: 30px; align-items: center; justify-content: center; }
+.pause nav { display: flex; flex-direction: column; gap: 6px; width: 190px; }
+.pause .card { position: static; transform: none; }
+.ride { background: #10151f; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
+.windows { display: flex; gap: 18px; }
+.windows span { width: 18vw; height: 26vh; border-radius: 16px; border: 8px solid #cfd6de; background: repeating-linear-gradient(90deg, #35507a 0 30px, #e59a72 30px 46px, #27384f 46px 110px); animation: ride .6s linear infinite; }
+@keyframes ride { to { background-position-x: -220px; } }
+.ride h2 { color: #ffb52e; }
