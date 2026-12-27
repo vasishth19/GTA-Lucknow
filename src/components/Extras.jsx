@@ -2,6 +2,15 @@ import { useState } from 'react'
 import { useGame } from '../store/gameStore.js'
 import { PLACES, placeNear } from '../data/places.js'
 import { live } from '../game/live.js'
+import { findRoute } from '../data/route.js'
+
+// The game map is squeezed: 1 in-game metre stands for roughly 9 real metres.
+const KM_SCALE = 9
+const roadKm = (to) => {
+  const path = findRoute([live.player.x, live.player.z], to)
+  const metres = path.slice(1).reduce((sum, [x, z], i) => sum + Math.hypot(x - path[i][0], z - path[i][1]), 0)
+  return ((metres * KM_SCALE) / 1000).toFixed(1)
+}
 
 export function Search() {
   const [q, setQ] = useState('')
@@ -14,7 +23,7 @@ export function Search() {
       <ul className="list">
         {list.map((p) => (
           <li key={p.id}>
-            <div><b>{p.name}</b><small>{Math.round(Math.hypot(p.spot[0] - live.player.x, p.spot[1] - live.player.z))} m · sells {p.item}</small></div>
+            <div><b>{p.name}</b><small>≈ {roadKm(p.spot)} km by road · sells {p.item}</small></div>
             <button onClick={() => { set({ waypoint: p.spot, panel: null }); toast(`Follow the blue arrows to ${p.name}`, 'mission') }}>Go</button>
           </li>
         ))}
