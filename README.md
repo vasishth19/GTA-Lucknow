@@ -1,123 +1,75 @@
-# GTA Lucknow – The City of Tehzeeb (v2.0)
+# GTA Lucknow: The City of Tehzeeb (v2.0)
+
+**Built by Vansh Chaturvedi**
 
 *Muskuraiye, aap Lucknow mein hain!*
 
-A browser-based 3D open-world prototype: walk, drive, ride the metro, talk to people and finish missions in a compressed, stylised Lucknow.
+A browser-based 3D open-world game set in a compressed, stylised Lucknow. Walk, drive, ride the metro, search 50 places, shop, finish missions and dodge the police.
 
-## 1. Play right now (nothing to install)
-1. **Extract the zip first** (right-click → Extract All).
-2. Double-click **PLAY-GAME.html**. It opens in Chrome or Edge.
-3. Click **New Game**.
+Built with React, Three.js (React Three Fiber), Rapier physics, Zustand and Vite.
 
-## 2. Run the source code (Windows, VS Code, PowerShell)
-Publishing it online is covered in **DEPLOY.md**.
+## Features
+- Search 50 places and follow the GPS arrows to them
+- Buy things at those places, from a zoo ticket to Tunday kebab
+- 14 missions, an auto-driver job, XP, ranks and hidden Tehzeeb sikke
+- 8 vehicle types, traffic with drivers, signals and horns
+- Fighting, police chases and fines (with a "चचा विधायक हैं" option)
+- Metro rides, day and night, haze and monsoon rain
+- Lucknowi dialogue, car radio and photo mode
+- Installable as an app from supported browsers
 
-Install **Node.js LTS** (version 22.12 or newer) from nodejs.org. Then open this folder in VS Code, open a terminal (Ctrl + `) and run:
+## Run it locally
+You need Node.js 22.12 or newer.
 
-```powershell
-npm install        # downloads the libraries (first time only)
-npm run dev        # starts the game and opens your browser
-npm run build      # makes the finished version in the dist folder
-npm run preview    # serves that finished version
+```bash
+git clone https://github.com/vasishth19/GTA-Lucknow.git
+cd GTA-Lucknow
+npm install
+npm run dev
 ```
-Press Ctrl + C to stop. If PowerShell says "running scripts is disabled", use `npm.cmd` instead of `npm`.
 
-## 3. Controls
+Open http://localhost:5173. To test the finished build, run `npm run build` and then `npm run preview`.
+
+## Controls
 | Key | Action |
 |---|---|
 | W A S D / arrows | Walk, drive |
 | Shift / Space | Run / jump, handbrake |
-| Drag mouse, wheel | Look around, zoom |
+| Mouse drag, wheel | Look, zoom |
 | E | Enter or leave vehicle, talk, metro |
+| L / B | Search places / buy |
+| X | Punch |
 | C / H | Camera / horn |
 | M / J / V | Map / missions / call a vehicle |
-| R | Return to nearest road |
+| G / T | Auto-driver job / car radio |
+| O / R | Photo mode / return to road |
 | Esc or P | Pause, settings, save |
-| G | Auto-driver job (sit in a vehicle first) |
-| T | Car radio |
-| O | Photo mode |
 
-Start with **J → Train Chhoot Jaayegi!**
+## Deploy on Render
+Create a **Static Site** from this repository:
 
-## New in 2.0
-- Sky with sun, stars and clouds; glow around lamps and windows; headlights on the road
-- Rounder vehicles and people, more detailed buildings and roads, overhead wires, hoardings, kites
-- New places: The Residency, Lucknow Zoo, Lulu Mall, Ekana Stadium
-- GPS line on the map and arrows on the road
-- Auto-driver job with fares, star rating and streaks
-- XP and ranks, 28 hidden Tehzeeb sikke, photo mode, 3-station radio
-- Touch buttons for phones; automatic resolution drop if the frame rate falls
-- 2 new missions (10 total)
+- Build command: `npm ci && npm run build`
+- Publish directory: `dist`
+- Environment variable: `NODE_VERSION` = `22.12.0`
 
-## Make it smooth on a laptop with two graphics chips
-Windows **Settings → System → Display → Graphics**, add Chrome (or Edge), choose **High performance** so it uses the NVIDIA card. Plug in the charger, then restart the browser. In the game keep **High**; try **Ultra** if it stays smooth.
+## Custom voices
+`public/assets/audio/voices.json` lists each spoken line with a file name. Record the lines, save them under those names in the same folder, and push. Lines without a recording use the device's own speech voice.
 
-## 4. What is in this version
-- Areas: Hazratganj, Charbagh, Alambagh, Aminabad, Chowk–Husainabad, Gomti Nagar, University & IET
-- Landmarks: Rumi Darwaza, Bara and Chhota Imambara, Clock Tower (shows game time), Charbagh station, bus terminal, Ambedkar Memorial, riverfront, Janeshwar Mishra Park, University, IET
-- 8 vehicle types, left-hand traffic with signals and horns, traffic-police fines
-- Changing crowds by area and time, 25 Lucknowi expressions, vendors, cricket, evening wedding procession
-- Metro: ticket, platform, train and doors, station announcements
-- 10 missions, minimap, waypoints, money, health, stamina, auto-save, day/night, haze and monsoon rain
-
-## 5. What is NOT done yet (be honest with your evaluators)
-- The map is **hand-laid and not to scale**. Landmarks are simplified interpretations, not survey replicas.
-- Fewer than half of the 50 listed places exist. Phoenix Palassio, the airport, Kukrail, Eco Garden and others are still to build.
-- Graphics are low-poly, not photorealistic. Characters are simple jointed figures.
-- Voices use your computer's own speech engine. For Hindi: Windows Settings → Time & language → Speech → add **Hindi**. Without it you may only see text.
-- The wedding procession, cricket and festive lights are simple scenes. There are no separate school-rush or festival events.
-- Phone controls are basic and untested on a real phone. No multiplayer.
-- The Bhool Bhulaiya maze is **fictional**, and so are the platform and campus layouts.
-- Metro stations are the operational Red Line list; in-game fares and positions are invented. Check announcements against UPMRC before any formal use.
-
-## 6. Use real OpenStreetMap data
-1. Open https://overpass-turbo.eu and zoom into a small part of Hazratganj.
-2. Paste this and press **Run**:
+## Project structure
 ```
-[out:json][timeout:60];
-(
-  way["highway"]({{bbox}});
-  way["building"]({{bbox}});
-);
-out body; >; out skel qt;
-```
-3. **Export → GeoJSON → download**.
-4. In the game: **Esc → Real map → Choose File**. You are taken to a 3D version of that area. Press **R** to return.
-
-Keep the area small. Map data © OpenStreetMap contributors (ODbL); credit them if you publish it.
-
-## 7. Add downloaded models and textures
-**Quick way:** in the game, **Esc → My assets**, choose a file. It lasts until you close the tab.
-
-| What | Where to get it | File |
-|---|---|---|
-| Cars, bikes, buildings | sketchfab.com (filter: Downloadable) | `.glb` |
-| Player character | mixamo.com | `.fbx` |
-| Road, ground, wall textures | polyhaven.com/textures | `.jpg` (the colour / diffuse map) |
-
-**Mixamo:** download the character with animation *Idle* "With Skin" and name it `idle.fbx`; download *Walking* and *Running* (tick **In Place**) as `walk.fbx` and `run.fbx`. Select all three together.
-
-**Permanent way** (with `npm run dev`): put files under `public/assets/` and list them in `public/assets/assets.json`:
-```json
-{
-  "vehicles": { "sedan": { "file": "models/vehicles/sedan.glb", "turn": 0 } },
-  "character": ["models/characters/idle.fbx", "models/characters/walk.fbx", "models/characters/run.fbx"],
-  "buildings": [{ "file": "models/buildings/shop.glb", "x": 40, "z": 30, "height": 14 }],
-  "textures": { "road": "textures/road.jpg", "wall": "textures/wall.jpg" }
-}
-```
-Vehicle names: hatchback, sedan, suv, motorcycle, scooter, auto, erickshaw, bus. Use `"turn": 180` if a model faces backwards.
-
-Sketchfab models have different licences: check each one and record it in `CREDITS.md`. Very detailed models will slow the game.
-
-## 8. Folder guide
-```
-src/data/        roads, districts, landmarks, metro stations, dialogue  (easiest place to edit)
-src/game/        world, player, vehicles, traffic, metro, missions, police, audio
+src/data/        places, roads, districts, dialogue
+src/game/        world, player, vehicles, traffic, police, missions, audio
 src/components/  menus and on-screen display
 src/store/       saved game state
-public/assets/   your own models and textures
+public/          app icons, install files and your own assets
 ```
 
-## 9. Before publishing
-"GTA" is a Rockstar Games trademark. Change the name in `src/data/brand.js` (for example to *TEHZEEB CITY*) before putting this online or in a portfolio.
+## Limitations
+- The map is hand-laid and not to scale, and landmarks are simplified.
+- Many of the 50 places are marked with signboards rather than detailed buildings.
+- Graphics are low-poly and characters are simple figures.
+- The Bhool Bhulaiya maze, platforms, campus layouts, fares and prices are fictional.
+- No multiplayer.
+
+## Credits
+See [CREDITS.md](CREDITS.md). Fan project, not affiliated with or endorsed by Rockstar Games.
