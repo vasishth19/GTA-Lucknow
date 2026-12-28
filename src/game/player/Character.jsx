@@ -19,16 +19,19 @@ function parts(i) {
   if (cache.has(i)) return cache.get(i)
   const c = LOOKS[i]
   const torso = new Kit()
-  torso.round(0.48, 0.64, 0.28, 0.13, c.shirt, 0, 1.2, 0).cyl(0.07, 0.08, 0.12, c.skin, 0, 1.55, 0, 8).sphere(0.17, c.skin, 0, 1.73, 0, 12).dome(0.185, c.hair, 0, 1.76, -0.015, 12).box(0.05, 0.05, 0.05, c.skin, 0, 1.72, 0.17)
-  for (const s of [-1, 1]) torso.box(0.035, 0.03, 0.02, '#111111', s * 0.06, 1.75, 0.16)
+  torso.round(0.5, 0.42, 0.27, 0.12, c.shirt, 0, 1.31, 0).round(0.38, 0.34, 0.23, 0.1, c.shirt, 0, 1.05, 0).round(0.4, 0.18, 0.25, 0.08, c.legs, 0, 0.92, 0)
+    .cyl(0.065, 0.075, 0.13, c.skin, 0, 1.56, 0, 12).sphere(0.15, c.skin, 0, 1.73, 0, 20).sphere(0.11, c.skin, 0, 1.68, 0.035, 14).dome(0.165, c.hair, 0, 1.755, -0.012, 20).box(0.035, 0.06, 0.05, c.skin, 0, 1.71, 0.15).box(0.07, 0.014, 0.02, '#7a3b33', 0, 1.65, 0.14)
+  for (const s of [-1, 1]) torso.box(0.03, 0.018, 0.02, '#14100e', s * 0.052, 1.74, 0.143).box(0.055, 0.012, 0.02, c.hair, s * 0.052, 1.768, 0.145).sphere(0.032, c.skin, s * 0.15, 1.72, 0, 8).sphere(0.095, c.shirt, s * 0.24, 1.45, 0, 12)
   if (c.long) torso.box(0.34, 0.45, 0.12, c.hair, 0, 1.56, -0.13).cyl(0.26, 0.38, 0.62, c.shirt, 0, 0.72, 0, 10)
   if (c.cap) torso.cyl(0.18, 0.19, 0.1, c.cap, 0, 1.91, 0, 12)
   if (c.bag) torso.box(0.36, 0.42, 0.2, c.bag, 0, 1.22, -0.25)
   if (c.belt) torso.box(0.52, 0.08, 0.3, '#2a1e14', 0, 0.93, 0)
   if (c.crown) torso.box(0.18, 0.05, 0.02, '#e8bd3c', 0, 1.3, -0.15).cone(0.04, 0.09, '#e8bd3c', -0.07, 1.36, -0.15).cone(0.04, 0.12, '#e8bd3c', 0, 1.37, -0.15).cone(0.04, 0.09, '#e8bd3c', 0.07, 1.36, -0.15)
-  const leg = new Kit().capsule(0.095, 0.64, c.legs, 0, -0.4, 0).round(0.19, 0.11, 0.31, 0.05, '#24191a', 0, -0.85, 0.05).build()
-  const arm = new Kit().capsule(0.072, 0.24, c.shirt, 0, -0.16, 0).capsule(0.056, 0.24, c.skin, 0, -0.45, 0).sphere(0.065, c.skin, 0, -0.62, 0, 8).build()
-  const out = { torso: torso.build(), leg, arm }
+  const thigh = new Kit().capsule(0.095, 0.27, c.legs, 0, -0.21, 0).build()
+  const shin = new Kit().capsule(0.074, 0.28, c.legs, 0, -0.19, 0).round(0.16, 0.11, 0.29, 0.05, '#24191a', 0, -0.42, 0.05).build()
+  const upper = new Kit().capsule(0.068, 0.18, c.shirt, 0, -0.15, 0).build()
+  const fore = new Kit().capsule(0.05, 0.19, c.skin, 0, -0.13, 0).round(0.09, 0.11, 0.1, 0.035, c.skin, 0, -0.31, 0).build()
+  const out = { torso: torso.build(), thigh, shin, upper, fore }
   cache.set(i, out)
   return out
 }
@@ -36,36 +39,63 @@ function parts(i) {
 // ref exposes pose(state, t) so walking, waving etc. animate without re-rendering
 const Character = forwardRef(function Character({ look, seated }, ref) {
   const p = useMemo(() => parts(look), [look])
-  const legs = [useRef(), useRef()], arms = [useRef(), useRef()], root = useRef()
-  const blend = useRef([0, 0, 0, 0])
+  const root = useRef(), upper = useRef(), gun = useRef()
+  const hips = [useRef(), useRef()], knees = [useRef(), useRef()], arms = [useRef(), useRef()], elbows = [useRef(), useRef()]
+  const mem = useRef({ b: new Array(9).fill(0), state: '', from: 0 })
   useImperativeHandle(ref, () => ({
     pose(state, t, dt = 0.016) {
-      let l0 = 0, l1 = 0, a0 = 0, a1 = 0, bob = 0
+      const m = mem.current
+      if (state !== m.state) { m.state = state; m.from = t }
+      // hip L/R, knee L/R, shoulder L/R, elbow L/R, torso twist
+      let v = [0, 0, 0.04, 0.04, Math.sin(t * 1.5) * 0.04, -Math.sin(t * 1.5) * 0.04, -0.15, -0.15, 0], bob = 0, speed = 14
       if (state === 'walk' || state === 'run') {
-        const f = state === 'run' ? 11 : 7, amp = state === 'run' ? 0.95 : 0.55
-        l0 = Math.sin(t * f) * amp; l1 = -l0; a0 = -l0 * 0.9; a1 = l0 * 0.9
-        bob = Math.abs(Math.cos(t * f)) * (state === 'run' ? 0.08 : 0.04)
-      } else if (state === 'jump') { l0 = -0.5; l1 = 0.35; a0 = a1 = -2.2 }
-      else if (state === 'punch') { a1 = -1.6 }
-      else if (state === 'wave') { a1 = -2.6 + Math.sin(t * 9) * 0.35 }
-      else if (state === 'chat') { a0 = -0.5 + Math.sin(t * 3) * 0.4; a1 = -0.2 + Math.sin(t * 2.1) * 0.25 }
-      else if (state === 'photo') { a0 = a1 = -1.6 }
-      else if (state === 'serve') { a0 = -1 + Math.sin(t * 4) * 0.3; a1 = -0.9 - Math.sin(t * 4) * 0.3 }
-      else if (state === 'bat') { a0 = -0.9 + Math.sin(t * 4); a1 = a0 }
-      else if (state === 'dance') { a0 = -2.4 + Math.sin(t * 8) * 0.6; a1 = -2.4 - Math.sin(t * 8) * 0.6; bob = Math.abs(Math.sin(t * 8)) * 0.14 }
-      else { a0 = Math.sin(t * 1.5) * 0.05; a1 = -a0 }
-      const k = Math.min(1, dt * 14), b = blend.current
-      ;[l0, l1, a0, a1].forEach((v, i) => { b[i] += (v - b[i]) * k })
-      legs[0].current.rotation.x = b[0]; legs[1].current.rotation.x = b[1]
-      arms[0].current.rotation.x = b[2]; arms[1].current.rotation.x = b[3]
+        const run = state === 'run', f = run ? 11 : 7, amp = run ? 0.85 : 0.5, w = Math.sin(t * f), c = Math.cos(t * f)
+        v = [w * amp, -w * amp, 0.1 + Math.max(0, -c) * (run ? 1.6 : 0.9), 0.1 + Math.max(0, c) * (run ? 1.6 : 0.9), -w * amp * 0.9, w * amp * 0.9, run ? -1.5 : -0.3, run ? -1.5 : -0.3, w * 0.08]
+        bob = Math.abs(c) * (run ? 0.07 : 0.035)
+      } else if (state === 'punch' || state === 'punch2') {
+        // guard up, snap the fist out, pull it back
+        const e = Math.sin(Math.PI * Math.min(1, (t - m.from) / 0.34)), r = state === 'punch'
+        const hit = -0.55 - e * 0.95, bend = -2.2 + e * 2.1
+        v = [-0.35, 0.25, 0.35, 0.3, r ? -0.55 : hit, r ? hit : -0.55, r ? -2.2 : bend, r ? bend : -2.2, (r ? -1 : 1) * e * 0.5]
+        speed = 30
+      } else if (state === 'shoot') v = [-0.2, 0.2, 0.2, 0.15, -1.25, -1.55, -0.7, 0, -0.15]
+      else if (state === 'jump') v = [-0.6, 0.2, 1.1, 0.7, -1.9, -1.9, -0.5, -0.5, 0]
+      else if (state === 'wave') v[5] = -2.5, v[7] = -0.6 + Math.sin(t * 9) * 0.45
+      else if (state === 'chat' || state === 'serve') v[4] = -0.35 + Math.sin(t * 3) * 0.2, v[6] = -1.2 + Math.sin(t * 2.3) * 0.35, v[7] = -0.9
+      else if (state === 'photo') v[4] = v[5] = -1.2, v[6] = v[7] = -1
+      else if (state === 'bat') v[4] = v[5] = -0.9 + Math.sin(t * 4), v[6] = v[7] = -0.5
+      else if (state === 'dance') { v[4] = -2.4 + Math.sin(t * 8) * 0.6; v[5] = -2.4 - Math.sin(t * 8) * 0.6; v[6] = v[7] = -0.7; bob = Math.abs(Math.sin(t * 8)) * 0.14 }
+      if (seated) v = [-1.4, -1.4, 1.4, 1.4, -0.8, -0.8, -0.5, -0.5, 0]
+      const k = Math.min(1, dt * speed)
+      v.forEach((x, i) => { m.b[i] += (x - m.b[i]) * k })
+      const set = (list, a) => list.forEach((o, i) => { o.current.rotation.x = m.b[a + i] })
+      set(hips, 0); set(knees, 2); set(arms, 4); set(elbows, 6)
+      upper.current.rotation.y = m.b[8]
+      gun.current.visible = state === 'shoot'
       root.current.position.y = bob
     },
-  }), [])
+  }), [seated])
+  const mesh = (geometry) => <mesh geometry={geometry} material={vmat} castShadow />
   return (
     <group ref={root}>
-      <mesh geometry={p.torso} material={vmat} castShadow />
-      {[-1, 1].map((s, i) => <mesh key={'l' + s} ref={legs[i]} geometry={p.leg} material={vmat} position={[s * 0.13, 0.9, 0]} rotation-x={seated ? -1.35 : 0} castShadow />)}
-      {[-1, 1].map((s, i) => <mesh key={'a' + s} ref={arms[i]} geometry={p.arm} material={vmat} position={[s * 0.33, 1.48, 0]} rotation-x={seated ? -1.1 : 0} castShadow />)}
+      {[-1, 1].map((s, i) => (
+        <group key={s} ref={hips[i]} position={[s * 0.11, 0.9, 0]} rotation-x={seated ? -1.4 : 0}>
+          {mesh(p.thigh)}
+          <group ref={knees[i]} position={[0, -0.42, 0]} rotation-x={seated ? 1.4 : 0}>{mesh(p.shin)}</group>
+        </group>
+      ))}
+      <group ref={upper}>
+        {mesh(p.torso)}
+        {[-1, 1].map((s, i) => (
+          <group key={s} ref={arms[i]} position={[s * 0.31, 1.45, 0]} rotation-x={seated ? -0.8 : 0}>
+            {mesh(p.upper)}
+            <group ref={elbows[i]} position={[0, -0.31, 0]} rotation-x={seated ? -0.5 : 0}>
+              {mesh(p.fore)}
+              {s > 0 && <mesh ref={gun} visible={false} position={[0, -0.43, 0.02]}><boxGeometry args={[0.07, 0.26, 0.11]} /><meshStandardMaterial color="#17181c" /></mesh>}
+            </group>
+          </group>
+        ))}
+      </group>
     </group>
   )
 })

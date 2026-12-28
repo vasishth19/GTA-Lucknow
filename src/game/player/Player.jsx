@@ -70,13 +70,15 @@ export default function Player() {
     const { f, r, run, jump } = g.paused || g.panel ? { f: 0, r: 0 } : axis()
     const moving = f !== 0 || r !== 0
     const sprint = run && moving && g.stamina > 1
-    const speed = moving ? (sprint ? 9 : 4.2) : 0
+    s.spd = (s.spd || 0) + ((moving ? (sprint ? 9 : 4.2) : 0) - (s.spd || 0)) * Math.min(1, dt * 11)
+    const speed = s.spd < 0.05 ? 0 : s.spd
     const cy = live.camYaw
     // forward = camera heading, right = forward rotated clockwise
     let dx = Math.sin(cy) * f - Math.cos(cy) * r
     let dz = Math.cos(cy) * f + Math.sin(cy) * r
     const len = Math.hypot(dx, dz) || 1
     dx /= len; dz /= len
+    if (!moving) { dx = Math.sin(s.yaw); dz = Math.cos(s.yaw) }
     if (moving) {
       const target = Math.atan2(dx, dz)
       s.yaw += Math.atan2(Math.sin(target - s.yaw), Math.cos(target - s.yaw)) * Math.min(1, dt * 14)
@@ -101,7 +103,7 @@ export default function Player() {
     if (!mesh.current) return
     mesh.current.visible = !live.vehicle
     mesh.current.rotation.y = st.current.yaw
-    anim.current?.pose(live.clock < live.punch ? 'punch' : st.current.state, live.clock, dt)
+    anim.current?.pose(live.clock < live.punch ? (live.gun ? 'shoot' : live.hand ? 'punch2' : 'punch') : st.current.state, live.clock, dt)
   })
 
   return (

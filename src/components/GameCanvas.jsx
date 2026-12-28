@@ -10,10 +10,12 @@ import TrafficManager, { Horn, rush } from '../game/traffic/TrafficManager.jsx'
 import Pedestrians, { crowdAt } from '../game/traffic/Pedestrians.jsx'
 import Metro from '../game/metro/Metro.jsx'
 import MissionMarker from '../game/missions/MissionMarker.jsx'
+import Mall from '../game/world/Mall.jsx'
+import BusStation from '../game/world/BusStation.jsx'
 import Police from '../game/police/Police.jsx'
 import Signs from '../game/world/Signs.jsx'
 import { placeNear } from '../data/places.js'
-import { interact, punch, currentAction } from '../game/interact.js'
+import { interact, punch, shoot, currentAction } from '../game/interact.js'
 import { useGame } from '../store/gameStore.js'
 import { live, goTo } from '../game/live.js'
 import { onKey } from '../hooks/useKeyboard.js'
@@ -82,6 +84,7 @@ export default function GameCanvas() {
   const [extra, setExtra] = useState(null)
   const [scale, setScale] = useState(1) // lowered automatically if the frame rate drops
   world.setExtra = setExtra
+  live.spawn = setExtra
   const quality = useGame((s) => s.settings.quality)
   const volume = useGame((s) => s.settings.volume)
   const voices = useGame((s) => s.settings.voices)
@@ -100,7 +103,8 @@ export default function GameCanvas() {
     }
     if (g.paused) return
     if (g.panel === 'arrest') return
-    if (code === 'KeyX' && !g.metro) punch()
+    if (code === 'KeyK') shoot()
+    else if (code === 'KeyX' && !g.metro) punch()
     else if (code === 'KeyL' && !g.metro) g.set({ panel: 'search' })
     else if (code === 'KeyB' && !g.metro) { if (placeNear(live.player.x, live.player.z)) g.set({ panel: 'shop' }); else g.toast('No shop here. Press L to search for a place.') }
     else if (code === 'KeyE') interact()
@@ -134,6 +138,8 @@ export default function GameCanvas() {
           <LucknowWorld />
           <Player />
           <Vehicles extra={extra} />
+          <BusStation />
+          <Mall />
           <TrafficManager />
           <Metro />
           <ThirdPersonCamera />

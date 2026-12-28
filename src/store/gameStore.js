@@ -17,7 +17,7 @@ export const useGame = create((set, get) => ({
   paused: false,
   panel: null, // missions | map | settings | garage | talk | metro | ride
   ...fresh(),
-  settings: { touch: 'ontouchstart' in window, quality: 'ontouchstart' in window ? 'low' : 'high', volume: 0.6, voices: true, timeScale: 1 },
+  settings: { touch: 'ontouchstart' in window, quality: 'ontouchstart' in window ? 'low' : 'high', volume: 0.6, voices: true, timeScale: 1, talk: 'some', sens: 1 },
   district: null,
   prompt: null,
   toasts: [],

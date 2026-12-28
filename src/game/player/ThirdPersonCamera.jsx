@@ -13,6 +13,7 @@ export default function ThirdPersonCamera() {
   const { world, rapier } = useRapier()
   const look = useRef(new THREE.Vector3(0, 1.5, 12))
   const dist = useRef(7)
+  const soft = useRef(null)
 
   useEffect(() => {
     const el = gl.domElement
@@ -27,8 +28,9 @@ export default function ThirdPersonCamera() {
       if (e.pointerType === 'touch' && !prev) return
       const mx = e.pointerType === 'touch' ? e.clientX - prev[0] : e.movementX
       const my = e.pointerType === 'touch' ? e.clientY - prev[1] : e.movementY
-      live.camYaw -= mx * 0.005
-      live.camPitch = Math.max(-0.15, Math.min(1.2, live.camPitch + my * 0.004))
+      const sens = useGame.getState().settings.sens
+      live.camYaw -= mx * 0.005 * sens
+      live.camPitch = Math.max(-0.15, Math.min(1.2, live.camPitch + my * 0.004 * sens))
       live.lastDrag = live.clock
     }
     const wheel = (e) => { live.camDist = Math.max(3.5, Math.min(18, live.camDist + e.deltaY * 0.008)) }
@@ -63,8 +65,12 @@ export default function ThirdPersonCamera() {
     const want = cam.view === 2 ? 0.05 : cam.view === 1 ? live.camDist + 6 : live.camDist + (driving ? 2 : 0)
     const target = new THREE.Vector3(p.x, p.y + height, p.z)
     look.current.lerp(target, look.current.distanceTo(target) > 30 ? 1 : 1 - Math.exp(-18 * dt))
-    const pitch = cam.view === 2 ? live.camPitch - 0.28 : live.camPitch
-    const dir = new THREE.Vector3(-Math.sin(live.camYaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(live.camYaw) * Math.cos(pitch))
+    const sm = (soft.current ||= { yaw: live.camYaw, pitch: live.camPitch })
+    const ease = 1 - Math.exp(-22 * dt)
+    sm.yaw += Math.atan2(Math.sin(live.camYaw - sm.yaw), Math.cos(live.camYaw - sm.yaw)) * ease
+    sm.pitch += (live.camPitch - sm.pitch) * ease
+    const pitch = cam.view === 2 ? sm.pitch - 0.28 : sm.pitch
+    const dir = new THREE.Vector3(-Math.sin(sm.yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(sm.yaw) * Math.cos(pitch))
     // keep the camera out of walls
     let allowed = want
     if (cam.view !== 2) {

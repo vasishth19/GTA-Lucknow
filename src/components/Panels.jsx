@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useGame } from '../store/gameStore.js'
 import { MISSIONS } from '../game/missions/MissionData.js'
 import { TYPES } from '../game/vehicles/models.js'
@@ -7,32 +8,40 @@ import { goTo, live } from '../game/live.js'
 import { PHRASES } from '../data/dialogue.js'
 import { summon } from './GameCanvas.jsx'
 
-const KEYS = [['W A S D / arrows', 'Walk · drive'], ['Shift', 'Run'], ['Space', 'Jump · handbrake'], ['Drag mouse / wheel', 'Look · zoom'], ['E', 'Enter vehicle · talk · metro'], ['C', 'Change camera'], ['H', 'Horn'], ['L', 'Search places'], ['B', 'Buy at a place'], ['X', 'Punch'], ['M', 'Full map'], ['J', 'Missions'], ['V', 'Call a vehicle'], ['G', 'Auto-driver job (in a vehicle)'], ['T', 'Car radio'], ['O', 'Photo mode'], ['R', 'Return to nearest road'], ['Esc / P', 'Pause']]
+const KEYS = [['W A S D / arrows', 'Walk · drive'], ['Shift', 'Run'], ['Space', 'Jump · handbrake'], ['Drag mouse / wheel', 'Look · zoom'], ['E', 'Enter vehicle · talk · metro'], ['C', 'Change camera'], ['H', 'Horn'], ['L', 'Search places'], ['B', 'Buy at a place'], ['X', 'Punch'], ['K', 'Shoot'], ['E', 'Snatch a car, use lift or escalator'], ['M', 'Full map'], ['J', 'Missions'], ['V', 'Call a vehicle'], ['G', 'Auto-driver job (in a vehicle)'], ['T', 'Car radio'], ['O', 'Photo mode'], ['R', 'Return to nearest road'], ['Esc / P', 'Pause']]
 export const Controls = () => (
   <div><h3>Controls</h3><dl>{KEYS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
 )
 
 export function Settings() {
   const { settings, hour, weather, set } = useGame()
+  const [tab, setTab] = useState('Game')
   const put = (patch) => set({ settings: { ...settings, ...patch } })
+  const row = (label, value, options, pick) => (
+    <label key={label}>{label}<span>{options.map(([v, name]) => <button key={name} className={value === v ? 'on' : ''} onClick={() => pick(v)}>{name}</button>)}</span></label>
+  )
+  const opt = (label, key, options) => row(label, settings[key], options, (v) => put({ [key]: v }))
+  const onOff = [[true, 'On'], [false, 'Off']]
   return (
     <div className="settings">
       <h3>Settings</h3>
-      <label>Graphics
-        <select value={settings.quality} onChange={(e) => put({ quality: e.target.value })}><option value="ultra">Ultra (sharpest)</option><option value="high">High (recommended)</option><option value="low">Low (faster)</option></select>
-      </label>
-      <label>Touch buttons <input type="checkbox" checked={settings.touch} onChange={(e) => put({ touch: e.target.checked })} /></label>
-      <label>Volume <input type="range" min="0" max="1" step="0.05" value={settings.volume} onChange={(e) => put({ volume: +e.target.value })} /></label>
-      <label>Spoken dialogue <input type="checkbox" checked={settings.voices} onChange={(e) => put({ voices: e.target.checked })} /></label>
-      <label>Clock speed
-        <select value={settings.timeScale} onChange={(e) => put({ timeScale: +e.target.value })}><option value={0}>Frozen</option><option value={1}>Normal</option><option value={6}>Fast</option></select>
-      </label>
-      <label>Time of day
-        <span>{[8, 14, 20].map((h) => <button key={h} className={Math.floor(hour) === h ? 'on' : ''} onClick={() => set({ hour: h })}>{h > 12 ? h - 12 + ' PM' : h + ' AM'}</button>)}</span>
-      </label>
-      <label>Weather
-        <span>{['clear', 'haze', 'rain'].map((w) => <button key={w} className={weather === w ? 'on' : ''} onClick={() => set({ weather: w })}>{w}</button>)}</span>
-      </label>
+      <div className="tabs">{['Game', 'Graphics', 'Sound', 'Camera', 'Screen'].map((t) => <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t}</button>)}</div>
+      {tab === 'Game' && <>
+        {opt('Street talk', 'talk', [['quiet', 'Quiet'], ['some', 'Some'], ['all', 'Everybody']])}
+        {row('Time of day', Math.floor(hour), [[8, 'Morning'], [13, 'Noon'], [18, 'Evening'], [22, 'Night']], (v) => set({ hour: v }))}
+        {row('Weather', weather, [['clear', 'Clear'], ['haze', 'Fog'], ['rain', 'Rain']], (v) => set({ weather: v }))}
+        {opt('Clock', 'timeScale', [[0, 'Frozen'], [1, 'Normal'], [6, 'Fast']])}
+      </>}
+      {tab === 'Graphics' && opt('Quality', 'quality', [['low', 'Low (smoothest)'], ['high', 'High'], ['ultra', 'Ultra (sharpest)']])}
+      {tab === 'Sound' && <>
+        <label>Volume<input type="range" min="0" max="1" step="0.05" value={settings.volume} onChange={(e) => put({ volume: +e.target.value })} /></label>
+        {opt('Spoken dialogue', 'voices', onOff)}
+      </>}
+      {tab === 'Camera' && opt('Mouse sensitivity', 'sens', [[0.5, 'Slow'], [1, 'Normal'], [1.7, 'Fast']])}
+      {tab === 'Screen' && <>
+        {opt('Touch buttons', 'touch', onOff)}
+        <label>Full screen<span><button onClick={() => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())}>Toggle</button></span></label>
+      </>}
     </div>
   )
 }

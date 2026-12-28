@@ -98,7 +98,10 @@ export default function Pedestrians() {
       let state = STILL[n.role] || 'chat'
       const down = n.down > t
       if (down) state = 'idle'
-      else if (n.walker && !g.paused) {
+      else if (n.angry > t) {
+        n.yaw = Math.atan2(live.player.x - n.x, live.player.z - n.z)
+        state = Math.sin(t * 10) > 0 ? 'punch' : 'punch2'
+      } else if (n.walker && !g.paused) {
         state = 'walk'
         if (n.cross) { // crossing the road
           const nx = n.x + (n.axis === 'z' ? n.cross * dt * 1.6 : 0), nz = n.z + (n.axis === 'x' ? n.cross * dt * 1.6 : 0)
@@ -135,7 +138,7 @@ export default function Pedestrians() {
       const near = npcs.filter((n) => n.on && Math.hypot(n.x - c.x, n.z - c.z) < 6 && !(n.spoke > t - 45))
       if (near.length) {
         const n = pick(near), roll = Math.random()
-        n.spoke = t; chatter.current = 8
+        n.spoke = t; chatter.current = { quiet: 22, some: 9, all: 3 }[useGame.getState().settings.talk]
         const lines = roll < 0.6 ? ROLE_LINES[n.role] : roll < 0.8 ? DISTRICT_LINES[n.district] || ROLE_LINES.local : TIME_LINES[g.weather === 'rain' ? 'rain' : period(g.hour)]
         n.say = { text: pick(lines), until: t + 3 }
         speak(n.say.text, n.i)

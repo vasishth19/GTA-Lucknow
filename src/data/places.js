@@ -1,6 +1,56 @@
 import { LANDMARKS } from './landmarks.js'
 import { nearestRoadPoint } from './map.js'
-const EXTRA = `gpo,GPO Clock Tower,20,14,Postcard,20
+const EXTRA = `satkhanda,Satkhanda,-470,40,Lassi,40
+picturegallery,Picture Gallery,-450,30,Samosa,15
+shahibaoli,Shahi Baoli,-470,-70,Souvenir,100
+teelewalimasjid,Teele Wali Masjid,-500,-90,Kulfi,60
+kudiaghat,Kudia Ghat,-430,-190,Chai,15
+goldarwaza,Gol Darwaza,-390,30,Kurta,350
+akbarigate,Akbari Gate,-360,60,Book,120
+nakkhasmarket,Nakkhas Market,-320,100,Jalebi,50
+musabagh,Musa Bagh,-550,-140,Lassi,40
+motimahal,Moti Mahal,70,-140,Samosa,15
+chattarmanzil,Chattar Manzil,20,-130,Souvenir,100
+safedbaradari,Safed Baradari,-90,-30,Kulfi,60
+statemuseum,State Museum,160,-70,Chai,15
+bhatkhandeuniversity,Bhatkhande University,-110,-40,Kurta,350
+ravindralaya,Ravindralaya,-200,220,Book,120
+planetarium,Planetarium,-40,-80,Jalebi,50
+sciencecity,Science City,70,-400,Lassi,40
+kukrailforest,Kukrail Forest,230,-460,Samosa,15
+ecopark,Eco Park,-250,330,Souvenir,100
+lohiapark,Lohia Park,330,-120,Kulfi,60
+gomtinagarstation,Gomti Nagar Station,520,-90,Chai,15
+indirapratishthan,Indira Pratishthan,420,-60,Kurta,350
+highcourt,High Court,450,60,Book,120
+funrepublicmall,Fun Republic Mall,300,-90,Jalebi,50
+wavemall,Wave Mall,350,-150,Lassi,40
+singaporemall,Singapore Mall,480,-20,Samosa,15
+phoenixunitedmall,Phoenix United Mall,-280,320,Souvenir,100
+patrakarpuram,Patrakar Puram,380,-130,Kulfi,60
+mankameshwarmandir,Mankameshwar Mandir,-130,-250,Chai,15
+chandrikadevimandir,Chandrika Devi Mandir,-540,-440,Kurta,350
+iskcontemple,ISKCON Temple,250,420,Book,120
+stjosephcathedral,St Joseph Cathedral,40,40,Jalebi,50
+nakagurudwara,Naka Gurudwara,-170,215,Lassi,40
+alambaghkothi,Alambagh Kothi,-330,300,Samosa,15
+bijlipasiqila,Bijli Pasi Qila,-200,440,Souvenir,100
+smritiupvan,Smriti Upvan,-230,380,Kulfi,60
+lohiahospital,Lohia Hospital,400,-40,Chai,15
+iimlucknow,IIM Lucknow,-500,-470,Kurta,350
+ambedkaruniversity,Ambedkar University,-90,460,Book,120
+integraluniversity,Integral University,120,-470,Jalebi,50
+amityuniversity,Amity University,540,160,Lassi,40
+nishatganjmarket,Nishatganj Market,60,-300,Samosa,15
+butlerpalace,Butler Palace,160,-20,Souvenir,100
+vikasnagarmarket,Vikas Nagar Market,120,-380,Kulfi,60
+rajajipuram,Rajajipuram,-520,220,Chai,15
+aishbagheidgah,Aishbagh Eidgah,-260,140,Kurta,350
+ghantagharpark,Ghanta Ghar Park,-430,10,Book,120
+lalbaradari,Lal Baradari,-30,-150,Jalebi,50
+mahanagarmarket,Mahanagar Market,110,-330,Lassi,40
+telibaghmarket,Telibagh Market,60,450,Samosa,15
+gpo,GPO Clock Tower,20,14,Postcard,20
 sahara,Sahara Ganj Mall,60,-30,T-shirt,399
 vidhan,Vidhan Sabha,-100,45,Guide book,80
 kgmu,KGMU Hospital,-240,-120,First-aid kit,150
@@ -38,4 +88,7 @@ marine,Marine Drive Gomti Nagar,310,-190,Ice cream,50`.split('\n').map((r) => {
 })
 const SELL = { zoo: ['Zoo ticket', 80], chowk: ['Chikankari kurta', 450], aminabad: ['Chikankari dupatta', 300], lulu: ['Shopping bag', 500], ekana: ['Match ticket', 300], charbagh: ['Platform ticket', 10] }
 export const PLACES = [...LANDMARKS.map((l) => { const [item, price] = SELL[l.id] || ['Souvenir', 50]; return { ...l, item, price } }), ...EXTRA]
-export const placeNear = (x, z) => PLACES.find((p) => Math.hypot(p.spot[0] - x, p.spot[1] - z) < 12)
+export const COUNTERS = [['Jeans', 899], ['Sneakers', 1200], ['Perfume', 500], ['Phone cover', 200], ['Popcorn', 120], ['Cold coffee', 90]]
+  .map(([item, price], i) => ({ item, price, at: [2500 + (i % 2 ? 10 : -10), 2490 + Math.floor(i / 2) * 9] }))
+export const isMall = (p) => /mall|phoenix/i.test(p.name)
+export const placeNear = (x, z) => x > 2000 ? COUNTERS.map((c) => ({ ...c, name: `${c.item} store`, spot: c.at })).find((c) => Math.hypot(c.at[0] - x, c.at[1] - z) < 4) : PLACES.find((p) => Math.hypot(p.spot[0] - x, p.spot[1] - z) < 12)

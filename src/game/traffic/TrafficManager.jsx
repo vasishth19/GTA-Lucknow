@@ -71,6 +71,7 @@ export default function TrafficManager() {
       const to = NODES[c.to]
       const remain = (to.x - c.x) * c.dx + (to.z - c.z) * c.dz
       let target = c.top * (g.weather === 'rain' ? 0.75 : 1)
+      if (c.dead > live.clock) target = 0
       // red light
       if (isSignal(to) && remain > 11 + c.len && remain < 30 + c.len && signalState(live.clock, c.dx ? 'x' : 'z') !== 'green') target = Math.min(target, Math.max(0, (remain - 12.5 - c.len) * 0.9))
       // something ahead in my lane

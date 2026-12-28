@@ -5,6 +5,10 @@ const at = (id, label) => ({ pos: byId[id].spot, label: label || `Reach ${byId[i
 const shop = (id) => { const p = PLACES.find((x) => x.id === id); return { pos: p.spot, buy: p.item, label: `Go to ${p.name}, press B and buy ${p.item}` } }
 
 export const MISSIONS = [
+  { id: 'nawabi', title: 'Nawabi Virasat', giver: 'Guide', brief: 'Collect souvenirs from old Lucknow.', reward: 900, anyOrder: true, steps: [shop('satkhanda'), shop('picturegallery'), shop('shahibaoli')] },
+  { id: 'mallhop', title: 'Gomti Nagar Mall Hop', giver: 'Dost', brief: 'Shop across three malls.', reward: 1200, steps: [shop('funrepublicmall'), shop('wavemall'), shop('singaporemall')] },
+  { id: 'campus', title: 'Campus Ka Chakkar', giver: 'Senior', brief: 'Run errands between campuses.', reward: 800, steps: [shop('iimlucknow'), shop('integraluniversity')] },
+  { id: 'mandir', title: 'Teerth Yatra', giver: 'Nani', brief: 'Visit three holy places.', reward: 1000, steps: [shop('mankameshwarmandir'), shop('chandrikadevimandir'), shop('iskcontemple')] },
   { id: 'zoovisit', title: 'Chidiyaghar ki Sair', giver: 'Bachche', brief: 'Visit the zoo and buy a ticket.', reward: 400, steps: [shop('zoo')] },
   { id: 'dawat', title: 'Lakhnawi Dawat', giver: 'Ammi', brief: 'Bring kebab, then kulfi.', reward: 700, steps: [shop('tunday'), shop('prakash')] },
   { id: 'shaadi', title: 'Shaadi ki Shopping', giver: 'Khala', brief: 'Buy a kurta, bangles and itr.', reward: 1500, anyOrder: true, steps: [shop('chowk'), shop('singar'), shop('shahnajaf')] },

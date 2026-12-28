@@ -1,3 +1,4 @@
+import MapPanel from './MapPanel.jsx'
 import { useEffect, useState } from 'react'
 import { useGame } from '../store/gameStore.js'
 import { live } from '../game/live.js'
@@ -82,7 +83,7 @@ export default function GameHUD() {
         <div className="meter st"><i style={{ width: stamina + '%' }} /><span>Stamina</span></div>
       </div>
       <div className="place">{metro ? `${metro.station} Metro` : d ? <><b>{d.hindi}</b><span>{d.name}</span></> : <span>Lucknow</span>}</div>
-      <div className="mapwrap"><MiniMap /><button className="findbtn" onClick={() => set({ panel: 'search' })}>Search places (L)</button><small>B buy · X punch · M map · J missions · Esc menu</small></div>
+      <div className="mapwrap"><button className="maptap" aria-label="Open map" onClick={() => set({ panel: 'map' })}><MiniMap /></button><button className="findbtn" onClick={() => set({ panel: 'search' })}>Search places (L)</button><small>B buy · X punch · M map · J missions · Esc menu</small></div>
       <MissionPanel />
       <Job />
       <div className="toasts">{toasts.map((t) => <div key={t.id} className={'toast ' + t.kind}>{t.text}</div>)}</div>
@@ -93,7 +94,7 @@ export default function GameHUD() {
       {panel === 'search' && <Search />}
       {panel === 'shop' && <Shop />}
       {panel === 'arrest' && <Arrest />}
-      {panel === 'map' && <div className="mapfull"><MiniMap full /><p>Click to set a waypoint · <button onClick={() => set({ panel: null })}>Close</button></p></div>}
+      {panel === 'map' && <MapPanel />}
       {panel === 'talk' && <Talk />}
       {panel === 'metro' && <Ticket />}
       {panel === 'ride' && <Ride />}

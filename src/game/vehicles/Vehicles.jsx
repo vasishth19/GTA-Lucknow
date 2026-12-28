@@ -37,6 +37,7 @@ function Drivable({ id, type, x, z, yaw, index }) {
   const [driven, setDriven] = useState(false)
   const t = TYPES[type]
   const speed = useRef(0)
+  const wheel = useRef(0)
 
   const register = (rb) => {
     body.current = rb
@@ -61,7 +62,9 @@ function Drivable({ id, type, x, z, yaw, index }) {
     }
     const dt = 1 / 60
     const paused = useGame.getState().paused || !!useGame.getState().panel
-    const { f, r: steer } = paused ? { f: 0, r: 0 } : axis()
+    const { f, r: side } = paused ? { f: 0, r: 0 } : axis()
+    wheel.current += (side - wheel.current) * Math.min(1, dt * 9)
+    const steer = wheel.current
     const fx = Math.sin(heading), fz = Math.cos(heading)
     // read back the real velocity so that hitting something slows the vehicle
     let s = v.x * fx + v.z * fz
@@ -90,7 +93,7 @@ function Drivable({ id, type, x, z, yaw, index }) {
   return (
     <RigidBody ref={register} position={[x, 0.15, z]} rotation={[0, yaw, 0]} colliders={false} enabledRotations={[false, true, false]} canSleep={false} ccd>
       <CuboidCollider args={[t.size[0], t.size[1], t.size[2]]} position={[0, t.size[1] + 0.02, 0]} friction={0} />
-      <VehicleMesh type={type} color={paintFor(type, index)} />
+      <VehicleMesh type={type} color={paintFor(type, index)} driver={driven && !two} />
       {driven && two && <group position={[0, 0.25, -0.3]}><Character look={0} seated /></group>}
     </RigidBody>
   )
