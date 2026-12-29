@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useGame } from '../store/gameStore.js'
 import { ROLE_NAMES, startRide, leaveStation } from '../game/interact.js'
 import { stationsBetween } from '../game/metro/Metro.jsx'
-import { RED_LINE, PLAYABLE, HINDI } from '../data/metro.js'
+import { RED_LINE, PLAYABLE, HINDI, metroFare } from '../data/metro.js'
 import { PHRASES } from '../data/dialogue.js'
 import { goTo } from '../game/live.js'
 import { chime, speak } from '../game/audio/audio.js'
@@ -64,7 +64,7 @@ export function Ticket() {
       <ol className="line-map">
         {RED_LINE.map((s) => {
           const open = PLAYABLE.some((p) => p.name === s)
-          return <li key={s} className={s === here ? 'here' : open ? 'open' : ''}>{s === here ? <b>{s} (you)</b> : open ? <button onClick={() => startRide(s)}>{s} · ₹20</button> : <span>{s}</span>}</li>
+          return <li key={s} className={s === here ? 'here' : open ? 'open' : ''}>{s === here ? <b>{s} (you)</b> : open ? <button onClick={() => startRide(s)}>{s} · ₹{metroFare(here, s)}</button> : <span>{s}</span>}</li>
         })}
       </ol>
       <button onClick={() => set({ panel: null, metro: null })}>Cancel</button>

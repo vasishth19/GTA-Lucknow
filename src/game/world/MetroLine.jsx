@@ -28,7 +28,8 @@ function Coach({ x, nose }) {
       <Box soft at={[0, 3.75, 0]} size={[9, 0.45, 2]} color="#8d949d" />
       {[-5, 5].map((bx) => <group key={bx}><Box at={[bx, 0.55, 0]} size={[3.4, 0.35, 2]} color="#2b2f36" />{[-1.1, 1.1].flatMap((dx) => [-1, 1].map((s) => <mesh key={dx + ':' + s} position={[bx + dx, 0.45, s * 0.85]} rotation-x={Math.PI / 2}><cylinderGeometry args={[0.45, 0.45, 0.18, 20]} /><meshStandardMaterial color="#565c66" metalness={0.7} roughness={0.35} /></mesh>))}</group>)}
       {nose !== 0 && <group position={[nose * 7.8, 0, 0]}>
-        <Box soft at={[0, 1.9, 0]} size={[1.8, 2.6, 2.9]} color="#c1121f" metal={0.3} rough={0.3} />
+        <Box soft at={[0, 1.9, 0]} size={[1.8, 2.8, 3]} color="#d3121f" metal={0.35} rough={0.2} />
+        <Box soft at={[nose * 0.62, 2.45, 0]} size={[0.7, 1.9, 1.7]} color="#0a0c10" metal={0.6} rough={0.1} />
         <Box at={[nose * 0.75, 2.55, 0]} size={[0.35, 1.1, 2.4]} color="#0c141d" metal={0.7} rough={0.08} />
         {[-0.9, 0.9].map((z) => <mesh key={z} position={[nose * 0.92, 1.3, z]}><sphereGeometry args={[0.14, 12, 12]} /><meshBasicMaterial color="#fff6c8" /></mesh>)}
       </group>}
@@ -45,7 +46,8 @@ function Station({ i }) {
       <Box at={[0, 0.5, -4]} size={[56, 1, 4]} color="#c9c3b8" />
       <Box at={[0, 1.02, -2.2]} size={[56, 0.04, 0.35]} color="#f2c230" />
       {[-24, -12, 0, 12, 24].map((x) => <Box key={x} at={[x, 3.5, -5.3]} size={[0.3, 5, 0.3]} color="#d8dde2" metal={0.6} />)}
-      <Box soft at={[0, 6.2, -3.6]} size={[58, 0.4, 6]} color="#9e2b25" />
+      {[-28, -21, -14, -7, 0, 7, 14, 21, 28].map((x) => <mesh key={x} position={[x, 2, -0.5]} rotation-y={Math.PI / 2}><torusGeometry args={[6, 0.18, 8, 32, Math.PI]} /><meshStandardMaterial color="#b3131c" metalness={0.4} roughness={0.35} /></mesh>)}
+      <Box at={[0, 8, -0.5]} size={[58, 0.15, 4]} color="#9ea4ab" metal={0.5} />
       <Box at={[32, 3.5, -5]} size={[3, 9, 3]} color="#8fd0e8" metal={0.5} rough={0.15} />
       <sprite position={[0, 8, -4]} scale={[13, 2.4, 1]}><spriteMaterial map={tex} /></sprite>
     </group>

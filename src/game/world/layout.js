@@ -1,3 +1,4 @@
+import { SITES } from '../../data/sites.js'
 // Deterministic procedural placement of ordinary (non-landmark) buildings, trees and lamps.
 import { ROADS, ROAD_HALF, PAVE, RIVER, BOUNDS, onRoad } from '../../data/map.js'
 import { districtAt } from '../../data/districts.js'
@@ -60,6 +61,7 @@ for (const r of ROADS) {
       if (cx < BOUNDS.minX + 10 || cx > BOUNDS.maxX - 10) continue
       if ([[-hw, -hd], [hw, -hd], [-hw, hd], [hw, hd], [0, 0]].some(([dx, dz]) => onRoad(cx + dx, cz + dz, PAVE))) continue
       if (cx < -385 && cz > 418) continue // airport
+      if (SITES.some((s) => Math.abs(cx - s.x) < s.w / 2 + 8 && Math.abs(cz - s.z) < s.d / 2 + 8)) continue
       if (PLAYABLE.some((p) => Math.abs(p.door[0] - cx) < hw + 6 && Math.abs(p.door[1] - cz) < hd + 6)) continue
       if (!d && rnd() < 0.55) { TREES.push([cx, cz, 1 + rnd() * 0.5]); continue }
       const style = d?.style || 'bazaar'

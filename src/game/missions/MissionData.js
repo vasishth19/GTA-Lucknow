@@ -4,7 +4,13 @@ const at = (id, label) => ({ pos: byId[id].spot, label: label || `Reach ${byId[i
 
 const shop = (id) => { const p = PLACES.find((x) => x.id === id); return { pos: p.spot, buy: p.item, label: `Go to ${p.name}, press B and buy ${p.item}` } }
 
+// helicopter steps: hover low to catch something, or fire at a target
+const air = (id, verb, fire) => { const p = PLACES.find((x) => x.id === id); return { pos: p.spot, label: `${verb} at ${p.name}`, ...(fire ? { fire: true } : { heli: true }) } }
+
 export const MISSIONS = [
+  { id: 'patang', title: 'Patang Pakad (Helicopter)', giver: 'Chhotu', brief: 'Take the airport helicopter. Fly low and catch three runaway kites.', reward: 1500, anyOrder: true, steps: [air('charbagh', 'Fly low to catch the kite'), air('rumi', 'Fly low to catch the kite'), air('ekana', 'Fly low to catch the kite')] },
+  { id: 'gubbara', title: 'Gubbara Nishana (Helicopter)', giver: 'Mela wale chacha', brief: 'Fire at the target balloons from your helicopter with K.', reward: 1800, anyOrder: true, steps: [air('gpo', 'Fire at the balloon', true), air('lulu', 'Fire at the balloon', true), air('phoenix', 'Fire at the balloon', true)] },
+  { id: 'rescue', title: 'Hawai Ambulance (Helicopter)', giver: 'Doctor sahiba', brief: 'Pick up a patient and fly them to hospital.', reward: 2000, steps: [air('aminabad', 'Hover low to pick up the patient'), air('sgpgi', 'Fly the patient down')] },
   { id: 'nawabi', title: 'Nawabi Virasat', giver: 'Guide', brief: 'Collect souvenirs from old Lucknow.', reward: 900, anyOrder: true, steps: [shop('satkhanda'), shop('picturegallery'), shop('shahibaoli')] },
   { id: 'mallhop', title: 'Gomti Nagar Mall Hop', giver: 'Dost', brief: 'Shop across three malls.', reward: 1200, steps: [shop('funrepublicmall'), shop('wavemall'), shop('singaporemall')] },
   { id: 'campus', title: 'Campus Ka Chakkar', giver: 'Senior', brief: 'Run errands between campuses.', reward: 800, steps: [shop('iimlucknow'), shop('integraluniversity')] },

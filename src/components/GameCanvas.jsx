@@ -11,6 +11,8 @@ import Pedestrians, { crowdAt } from '../game/traffic/Pedestrians.jsx'
 import Metro from '../game/metro/Metro.jsx'
 import MissionMarker from '../game/missions/MissionMarker.jsx'
 import Mall from '../game/world/Mall.jsx'
+import Real from '../game/world/Real.jsx'
+import StreetDetail from '../game/world/StreetDetail.jsx'
 import MetroLine from '../game/world/MetroLine.jsx'
 import Airport from '../game/world/Airport.jsx'
 import BusStation from '../game/world/BusStation.jsx'
@@ -143,6 +145,8 @@ export default function GameCanvas() {
           <BusStation />
           <Airport />
           <MetroLine />
+          <StreetDetail />
+          <Real />
           <Mall />
           <TrafficManager />
           <Metro />

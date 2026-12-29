@@ -18,7 +18,7 @@ export default function TouchControls() {
         <div><Btn code="KeyA">◀</Btn><Btn code="KeyS">▼</Btn><Btn code="KeyD">▶</Btn></div>
       </div>
       <div className="acts">
-        <Btn code="KeyE">Enter / Exit</Btn><Btn code="KeyX">Punch</Btn><Btn code="KeyK">Shoot</Btn><Btn code="KeyB">Buy</Btn><Btn code="KeyL">Search</Btn><Btn code="Space">Jump / Brake</Btn><Btn code="ShiftLeft">Run</Btn><Btn code="KeyJ">Missions</Btn><Btn code="KeyG">Job</Btn><Btn code="Escape">Menu</Btn>
+        <Btn code="KeyE">Enter / Exit</Btn><Btn code="KeyX">Punch</Btn><Btn code="KeyK">Shoot</Btn><Btn code="KeyZ">Land</Btn><Btn code="KeyB">Buy</Btn><Btn code="KeyL">Search</Btn><Btn code="Space">Jump / Brake</Btn><Btn code="ShiftLeft">Run</Btn><Btn code="KeyJ">Missions</Btn><Btn code="KeyG">Job</Btn><Btn code="Escape">Menu</Btn>
       </div>
     </div>
   )

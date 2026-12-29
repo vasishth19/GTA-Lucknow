@@ -36,3 +36,9 @@ for (const s of PLAYABLE) {
   const move = SHIFTS.find(([dx, dz]) => !onAnyRoad(x + dx, z + dz))
   if (move) s.door = [x + move[0], z + move[1]]
 }
+
+// UPMRC slabs by number of stations travelled
+export function metroFare(from, to) {
+  const n = Math.abs(RED_LINE.indexOf(to) - RED_LINE.indexOf(from))
+  return n <= 1 ? 10 : n === 2 ? 15 : n <= 6 ? 20 : n <= 9 ? 30 : n <= 13 ? 40 : n <= 17 ? 50 : 60
+}

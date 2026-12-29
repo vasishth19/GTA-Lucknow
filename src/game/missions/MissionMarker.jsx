@@ -94,7 +94,14 @@ export default function MissionMarker() {
       }
     }
     for (const t of list) {
-      if (t.buy) continue
+      if (t.buy || t.fire) continue
+      if (t.heli) {
+        const f = live.flying
+        if (!f?.heli || f.y > 6 || Math.hypot(t.pos[0] - f.x, t.pos[1] - f.z) > 14) continue
+        g.advanceMission(t.i)
+        success()
+        break
+      }
       if (Math.hypot(t.pos[0] - live.player.x, t.pos[1] - live.player.z) > (live.vehicle ? 8 : 4.5)) continue
       if (def.vehicle && !live.vehicle) continue
       if (def.vehicle && Math.abs(live.speed) > 25) continue // slow down to pick up / drop

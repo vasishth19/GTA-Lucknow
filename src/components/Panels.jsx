@@ -8,7 +8,7 @@ import { goTo, live } from '../game/live.js'
 import { PHRASES } from '../data/dialogue.js'
 import { summon } from './GameCanvas.jsx'
 
-const KEYS = [['W A S D / arrows', 'Walk · drive'], ['Shift', 'Run'], ['Space', 'Jump · handbrake'], ['Drag mouse / wheel', 'Look · zoom'], ['E', 'Enter vehicle · talk · metro'], ['C', 'Change camera'], ['H', 'Horn'], ['L', 'Search places'], ['B', 'Buy at a place'], ['X', 'Punch'], ['K', 'Shoot'], ['E', 'Snatch a car, use lift or escalator'], ['M', 'Full map'], ['J', 'Missions'], ['V', 'Call a vehicle'], ['G', 'Auto-driver job (in a vehicle)'], ['T', 'Car radio'], ['O', 'Photo mode'], ['R', 'Return to nearest road'], ['Esc / P', 'Pause']]
+const KEYS = [['W A S D / arrows', 'Walk · drive'], ['Shift', 'Run'], ['Space', 'Jump · handbrake'], ['Drag mouse / wheel', 'Look · zoom'], ['E', 'Enter vehicle · talk · metro'], ['C', 'Change camera'], ['H', 'Horn'], ['L', 'Search places'], ['B', 'Buy at a place'], ['X', 'Punch'], ['K', 'Shoot'], ['E', 'Snatch a car, use lift or escalator'], ['M', 'Full map'], ['J', 'Missions'], ['V', 'Call a vehicle'], ['G', 'Auto-driver job (in a vehicle)'], ['T', 'Car radio'], ['O', 'Photo mode'], ['R', 'Return to nearest road'], ['Esc / P', 'Pause'], ['Arrows (flying)', 'Forward · back · turn (plane: faster · slower)'], ['Space / Shift (flying)', 'Climb · descend'], ['Z (flying)', 'Auto land'], ['K (helicopter)', 'Fire']]
 export const Controls = () => (
   <div><h3>Controls</h3><dl>{KEYS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
 )

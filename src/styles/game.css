@@ -117,3 +117,5 @@ input[type=file] { font-size: 12px; max-width: 100%; }
 ol.gmap { overflow: auto; padding: 12px 40px; } ol.gmap li { padding: 4px 0; }
 .card.drivebar { top: auto; bottom: 6px; transform: translateX(-50%); width: min(760px, 96vw); max-height: 36vh; padding: 10px 14px; gap: 6px; }
 .drivebar .line-map { columns: auto; display: flex; overflow-x: auto; gap: 26px; white-space: nowrap; flex-shrink: 0; }
+.minimap { border-radius: 10px; border: 2px solid #ffffff55; filter: brightness(.8) saturate(.7); }
+.hud .maptap { border-radius: 10px; }

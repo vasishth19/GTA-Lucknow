@@ -11,7 +11,7 @@ export default function Police() {
   const c = useRef({ on: false, x: 0, z: 0, t: 0, siren: 0 })
   useFrame((_, dt) => {
     const g = useGame.getState(), s = c.current, p = live.player
-    if (!g.wanted || g.screen !== 'play' || p.x > 1500) {
+    if (!g.wanted || g.screen !== 'play' || p.x > 1500 || live.flying) {
       s.on = root.current.visible = false
       if (g.wanted && p.x > 1500) g.set({ wanted: null })
       return

@@ -1,9 +1,10 @@
-import { PLANE } from './world/Airport.jsx'
+import { targets } from './missions/MissionMarker.jsx'
+import { PLANE, HELI } from './world/Airport.jsx'
 import { PLACES, kindOf } from '../data/places.js'
 // Decides what "E" would do right now, and does it.
 import { live, goTo } from './live.js'
 import { useGame } from '../store/gameStore.js'
-import { PLAYABLE } from '../data/metro.js'
+import { PLAYABLE, metroFare } from '../data/metro.js'
 import { TYPES } from './vehicles/models.js'
 import { ROLE_LINES, DISTRICT_LINES } from '../data/dialogue.js'
 import { HALL, platform } from './metro/Metro.jsx'
@@ -32,6 +33,7 @@ export function currentAction() {
     const x = s.door[0] + dx, z = s.door[1] + dz
     if (Math.hypot(x - p.x, z - p.z) < 3) return { type: 'up', station: s.name, label: `${isLift ? 'Lift' : 'Escalator'} up to ${s.name} platform`, ride: { from: [x, 1.2, z], to: [x, 7, z + (isLift ? 0 : up)], lift: isLift } }
   }
+  if (Math.hypot(p.x - HELI[0], p.z - HELI[1]) < 7) return { type: 'heli', label: 'Fly the helicopter' }
   if (Math.hypot(p.x - PLANE[0], p.z - PLANE[1]) < 9) return { type: 'fly', label: 'Fly the aeroplane' }
   let best = null
   for (const [id, v] of live.vehicles) {
@@ -65,7 +67,11 @@ export function interact() {
   if (g.panel || g.paused) return
   const a = currentAction()
   if (!a) return
-  if (a.type === 'fly') {
+  if (a.type === 'heli') {
+    live.flying = { heli: true, x: HELI[0], y: 0, z: HELI[1], yaw: Math.PI / 2, v: 0 }
+    live.camYaw = Math.PI / 2
+    g.toast('Space up, Shift down, W/S forward and back, A/D turn', 'mission')
+  } else if (a.type === 'fly') {
     live.flying = { x: PLANE[0], y: 0, z: PLANE[1], yaw: Math.PI / 2, v: 0 }
     live.camYaw = Math.PI / 2
     g.toast('W throttle, S brake, A/D turn, Space climb, Shift descend', 'mission')
@@ -119,13 +125,13 @@ export function interact() {
 
 export function startRide(dest) {
   const g = useGame.getState()
-  const fare = 20
+  const fare = metroFare(g.metro.station, dest)
   if (g.money < fare) return g.toast('Not enough money for a ticket', 'warn')
   g.set({ money: g.money - fare, panel: null, metro: { station: g.metro.station, dest, phase: 'platform' } })
   goTo(HALL.x, HALL.z + 5, Math.PI)
   chime()
   speak('Metro mein aapka swagat hai.', 2)
-  g.toast('Metro mein aapka swagat hai. Ticket ₹20 (game fare)')
+  g.toast(`Metro mein aapka swagat hai. Ticket ₹${fare}`)
 }
 
 export function leaveStation(name) {
@@ -165,17 +171,26 @@ export const RIDES = [
 // auto-aims at whatever is closest in front of the player
 export function shoot() {
   const g = useGame.getState(), p = live.player
-  if (g.panel || g.paused || g.metro || live.clock < (live.punch || 0)) return
+  if (g.panel || g.paused || g.metro || (live.flying && !live.flying.heli) || live.clock < (live.punch || 0)) return
   live.punch = live.clock + 0.4
   live.gun = true
   tone(70, 0.18, 'sawtooth', 0.22)
   const aim = (o) => {
     const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz)
-    return d < 35 && (dx * Math.sin(p.yaw) + dz * Math.cos(p.yaw)) / d > 0.8 ? d : Infinity
+    return d < (live.flying ? 90 : 35) && (dx * Math.sin(p.yaw) + dz * Math.cos(p.yaw)) / d > 0.8 ? d : Infinity
   }
   let hit = null, best = Infinity
   for (const n of live.npcs) if (n.on && !(n.down > live.clock) && aim(n) < best) { best = aim(n); hit = { n } }
   for (const c of live.traffic) if (c.z < 1999 && aim(c) < best) { best = aim(c); hit = { c } }
+  const t = hit?.n || hit?.c || { x: p.x + Math.sin(p.yaw) * 40, z: p.z + Math.cos(p.yaw) * 40 }
+  if (live.flying) live.tracer = { a: [p.x, p.y, p.z], b: [t.x, 1.2, t.z], until: live.clock + 0.15 }
+  const mark = live.flying && targets(g).find((m) => m.fire && aim({ x: m.pos[0], z: m.pos[1] }) < Infinity)
+  if (mark) {
+    live.tracer = { a: [p.x, p.y, p.z], b: [mark.pos[0], 2.6, mark.pos[1]], until: live.clock + 0.2 }
+    g.advanceMission(mark.i)
+    g.toast('Balloon burst!', 'mission')
+    return
+  }
   if (hit?.n) {
     hit.n.down = live.clock + 10
     hit.n.angry = 0

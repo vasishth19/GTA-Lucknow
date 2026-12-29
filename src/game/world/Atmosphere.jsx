@@ -17,8 +17,8 @@ const KEYS = [
   [0, '#0a1024', '#8fa6ff', 0.25, 0.35],
   [5, '#2b2a4a', '#ff9d6b', 0.3, 0.45],
   [7, '#f2c6a0', '#ffd2a1', 1.6, 0.8],
-  [12, '#a9cdec', '#fff5e2', 2.4, 1.1],
-  [16.5, '#c6cfe0', '#ffe2b8', 2.1, 1.0],
+  [12, '#dccfb8', '#ffe9c4', 2.5, 1.05],
+  [16.5, '#ecc9a0', '#ffc987', 2.3, 0.95],
   [18, '#e59a72', '#ff9a52', 1.5, 0.75],
   [19.5, '#3b2f57', '#a78bd6', 0.45, 0.55],
   [21, '#0c1430', '#8fa6ff', 0.3, 0.4],
@@ -81,7 +81,7 @@ export default function Atmosphere() {
     skyState.cloud = rainy ? 1 : hazy ? 0.5 : 0
     scene.fog.color.copy(sky)
     scene.fog.near = hazy ? 15 : rainy ? 30 : 80
-    scene.fog.far = hazy ? 170 : rainy ? 260 : 460
+    scene.fog.far = live.flying ? 900 : hazy ? 170 : rainy ? 260 : 460
     scene.environmentIntensity = 0.12 + Math.max(0, Math.sin(((h - 6) / 12) * Math.PI)) * 0.22
     const dim = rainy ? 0.55 : 1
     sun.current.color.copy(mix(2))
