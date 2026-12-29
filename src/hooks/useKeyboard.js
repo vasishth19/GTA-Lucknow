@@ -22,3 +22,4 @@ export const axis = () => ({
   run: keys.ShiftLeft || keys.ShiftRight,
   jump: keys.Space,
 })
+document.addEventListener('visibilitychange', () => { for (const k in keys) keys[k] = false })

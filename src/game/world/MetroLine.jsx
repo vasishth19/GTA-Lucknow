@@ -2,6 +2,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { RigidBody, CuboidCollider } from '@react-three/rapier'
 import { live, goTo } from '../live.js'
 import { RED_LINE, PLAYABLE } from '../../data/metro.js'
 import { canvasTex } from './textures.js'
@@ -73,6 +74,10 @@ export default function MetroLine() {
   })
   return (
     <>
+      <RigidBody type="fixed" colliders={false}>
+        {PLAYABLE.map((s) => <CuboidCollider key={s.name} args={[7, 0.15, 5]} position={[s.door[0], 5.9, s.door[1] + 5]} />)}
+      </RigidBody>
+      {PLAYABLE.map((s) => <Box key={s.name} at={[s.door[0], 5.9, s.door[1] + 5]} size={[14, 0.3, 10]} color="#b9b4aa" />)}
       <group ref={cab} visible={false}><Box soft at={[0, 0, 0]} size={[2, 2.4, 2]} color="#cfe9f5" metal={0.5} rough={0.2} /></group>
       {PLAYABLE.map((s) => <sprite key={s.name} position={[s.door[0] - 5.5, 8.6, s.door[1] + 2]} scale={[4, 0.8, 1]}><spriteMaterial map={lift} /></sprite>)}
       {[near - 1, near, near + 1].filter((i) => near >= 0 && i >= 0 && i < RED_LINE.length).map((i) => <Station key={i} i={i} />)}

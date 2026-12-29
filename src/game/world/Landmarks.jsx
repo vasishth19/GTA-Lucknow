@@ -320,7 +320,7 @@ const entrances = (doors) => (k) => {
     for (const dx of [-3, 3]) k.cyl(0.18, 0.18, 3.6, '#d8dde2', x + dx, 1.8, z, 8).cyl(0.18, 0.18, 3.6, '#d8dde2', x + dx, 1.8, z + 4, 8)
     for (let i = 0; i < 14; i++) k.box(2, 0.25, 0.6, '#f2d338', x + 5.5, 0.2 + i * 0.42, z - 0.5 + i * 0.52)
     for (const dx of [-1.1, 1.1]) for (const dz of [-1.1, 1.1]) k.box(0.15, 7.5, 0.15, '#3f9ddb', x - 5.5 + dx, 3.75, z + 2 + dz)
-    k.box(2.6, 0.2, 2.6, '#d8dde2', x - 5.5, 7.5, z + 2).box(13, 0.3, 4, '#b9b4aa', x, 5.9, z + 8)
+    k.box(2.6, 0.2, 2.6, '#d8dde2', x - 5.5, 7.5, z + 2)
     k.box(7.4, 0.35, 5.4, '#c8323c', x, 3.8, z + 2)
     k.box(6, 3.4, 0.25, '#56788f', x, 1.7, z + 4.2)
     for (const dx of [-1.5, 0, 1.5]) k.box(0.3, 1.1, 1.2, '#9aa3ab', x + dx, 0.55, z + 1.6)

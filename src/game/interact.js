@@ -21,6 +21,13 @@ export function currentAction() {
   if (live.vehicle) return { type: 'exit', label: Math.abs(live.speed) > 12 ? 'Slow down to get out' : 'Exit vehicle' }
   const lift = RIDES.find((r) => Math.hypot(r.from[0] - p.x, r.from[2] - p.z) < 4 && Math.abs(r.from[1] - p.y) < 2.5)
   if (lift) return { type: 'ride', ride: lift, label: lift.label }
+  if (p.y > 4) for (const s of PLAYABLE) {
+    const [x, z] = s.door
+    if (Math.abs(p.x - x) > 7.5 || p.z < z - 0.5 || p.z > z + 10.5) continue
+    for (const [dx, dz, isLift] of [[5.5, 6, false], [-5.5, 2, true]])
+      if (Math.hypot(x + dx - p.x, z + dz - p.z) < 3) return { type: 'ride', label: `${isLift ? 'Lift' : 'Escalator'} down`, ride: { from: [x + dx, 7, z + dz], to: [x + dx, 1.2, isLift ? z - 1.5 : z - 2], lift: isLift } }
+    return { type: 'metro', station: s.name, label: `Go to the ${s.name} platform` }
+  }
   for (const s of PLAYABLE) for (const [dx, dz, up, isLift] of [[5.5, -1, 7, false], [-5.5, 2, 2, true]]) {
     const x = s.door[0] + dx, z = s.door[1] + dz
     if (Math.hypot(x - p.x, z - p.z) < 3) return { type: 'up', station: s.name, label: `${isLift ? 'Lift' : 'Escalator'} up to ${s.name} platform`, ride: { from: [x, 1.2, z], to: [x, 7, z + (isLift ? 0 : up)], lift: isLift } }
@@ -34,12 +41,12 @@ export function currentAction() {
   }
   if (best) return best
   if (p.x > 2000) return Math.hypot(p.x - 2500, p.z - 2514) < 3.5 ? { type: 'mallexit', label: 'Leave the building' } : null
-  const mall = PLACES.find((m) => kindOf(m) && (Math.hypot(m.spot[0] - p.x, m.spot[1] - p.z) < 10 || (m.pos && Math.hypot(m.pos[0] - p.x, m.pos[1] - p.z) < 48)))
-  if (mall) return { type: 'mall', mall, label: `Enter ${mall.name}` }
   const car = live.traffic.find((c) => c.z < 1999 && Math.hypot(c.x - p.x, c.z - p.z) - c.len < 2.5)
   if (car) return { type: 'jack', car, label: `Snatch this ${TYPES[car.type].name}` }
   const st = PLAYABLE.find((s) => Math.hypot(s.door[0] - p.x, s.door[1] + 1.5 - p.z) < 4.5)
   if (st) return { type: 'metro', station: st.name, label: `Enter ${st.name} metro station` }
+  const mall = PLACES.find((m) => kindOf(m) && (Math.hypot(m.spot[0] - p.x, m.spot[1] - p.z) < 10 || (m.pos && Math.hypot(m.pos[0] - p.x, m.pos[1] - p.z) < (kindOf(m) === 'rail' ? 40 : 48))))
+  if (mall) return { type: 'mall', mall, label: `Enter ${mall.name}` }
   let npc = null
   for (const n of live.npcs) {
     if (!n.on) continue
@@ -69,9 +76,9 @@ export function interact() {
     live.ride = { ...a.ride, t: 0, done: () => g.set({ panel: 'metro', metro: { station: a.station, phase: 'ticket' } }) }
   } else if (a.type === 'mall') {
     live.mallDoor = a.mall.spot
-    g.set({ indoor: kindOf(a.mall) })
+    g.set({ indoor: kindOf(a.mall), indoorName: a.mall.name })
     goTo(2500, 2511, Math.PI)
-    g.toast(`Welcome to ${a.mall.name}. Walk to a counter and press B.`, 'mission')
+    g.toast(`Welcome to ${a.mall.name}. Press B at a counter.`, 'mission')
   } else if (a.type === 'mallexit') {
     goTo(...live.mallDoor)
   } else if (a.type === 'ride') {

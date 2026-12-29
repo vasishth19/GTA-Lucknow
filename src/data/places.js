@@ -1,6 +1,8 @@
 import { LANDMARKS } from './landmarks.js'
 import { nearestRoadPoint } from './map.js'
-const EXTRA = `satkhanda,Satkhanda,-470,40,Lassi,40
+const EXTRA = `lucknowjunction,Lucknow Junction,-55,241,Platform ticket,10
+aishbaghjunction,Aishbagh Junction,-300,180,Platform ticket,10
+satkhanda,Satkhanda,-470,40,Lassi,40
 picturegallery,Picture Gallery,-450,30,Samosa,15
 shahibaoli,Shahi Baoli,-470,-70,Souvenir,100
 teelewalimasjid,Teele Wali Masjid,-500,-90,Kulfi,60
@@ -90,6 +92,6 @@ const SELL = { zoo: ['Zoo ticket', 80], chowk: ['Chikankari kurta', 450], aminab
 export const PLACES = [...LANDMARKS.map((l) => { const [item, price] = SELL[l.id] || ['Souvenir', 50]; return { ...l, item, price } }), ...EXTRA]
 export const COUNTERS = [['Jeans', 899], ['Sneakers', 1200], ['Perfume', 500], ['Phone cover', 200], ['Popcorn', 120], ['Cold coffee', 90]]
   .map(([item, price], i) => ({ item, price, at: [2500 + (i % 2 ? 10 : -10), 2490 + Math.floor(i / 2) * 9] }))
-export const kindOf = (p) => (/mall|phoenix/i.test(p.name) ? 'mall' : /university|college|iim|iet|martiniere/i.test(p.name) ? 'college' : null)
-export const LABELS = { mall: ['Jeans', 'Sneakers', 'Perfume', 'Phone cover', 'Popcorn', 'Cold coffee'], college: ['Library book', 'Canteen samosa', 'ID card', 'Lab coat', 'Notes photocopy', 'Canteen chai'] }
+export const kindOf = (p) => (/charbagh railway|gomti nagar station|junction/i.test(p.name) ? 'rail' : /mall|phoenix/i.test(p.name) ? 'mall' : /university|college|iim|iet|martiniere/i.test(p.name) ? 'college' : null)
+export const LABELS = { rail: ['Platform ticket', 'Station chai', 'Magazine', 'Water bottle', 'Poori sabzi', 'Luggage tag'], mall: ['Jeans', 'Sneakers', 'Perfume', 'Phone cover', 'Popcorn', 'Cold coffee'], college: ['Library book', 'Canteen samosa', 'ID card', 'Lab coat', 'Notes photocopy', 'Canteen chai'] }
 export const placeNear = (x, z) => x > 2000 ? COUNTERS.map((c) => ({ ...c, name: `${c.item} store`, spot: c.at })).find((c) => Math.hypot(c.at[0] - x, c.at[1] - z) < 4) : PLACES.find((p) => Math.hypot(p.spot[0] - x, p.spot[1] - z) < 12)

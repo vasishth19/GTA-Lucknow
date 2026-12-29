@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useRapier } from '@react-three/rapier'
 import * as THREE from 'three'
+import { axis } from '../../hooks/useKeyboard.js'
 import { live } from '../live.js'
 import { useGame } from '../../store/gameStore.js'
 
@@ -14,18 +15,19 @@ export default function ThirdPersonCamera() {
   const look = useRef(new THREE.Vector3(0, 1.5, 12))
   const dist = useRef(7)
   const soft = useRef(null)
+  const back = useRef(false)
 
   useEffect(() => {
     const el = gl.domElement
-    let drag = false
-    const down = () => { drag = true }
-    const up = (e) => { drag = false; last.delete(e.pointerId) }
-    const last = new Map() // movementX is unreliable for touch, so track positions
+    const last = new Map() // only fingers or buttons that started on the 3D view turn the camera
+    const down = (e) => last.set(e.pointerId, [e.clientX, e.clientY])
+    const up = (e) => last.delete(e.pointerId)
+    const clear = () => last.clear()
     const move = (e) => {
-      if (!drag && document.pointerLockElement !== el) return
+      const locked = document.pointerLockElement === el
       const prev = last.get(e.pointerId)
-      last.set(e.pointerId, [e.clientX, e.clientY])
-      if (e.pointerType === 'touch' && !prev) return
+      if (!locked && (!prev || (e.pointerType === 'mouse' && !e.buttons))) return last.delete(e.pointerId)
+      if (prev) last.set(e.pointerId, [e.clientX, e.clientY])
       const mx = e.pointerType === 'touch' ? e.clientX - prev[0] : e.movementX
       const my = e.pointerType === 'touch' ? e.clientY - prev[1] : e.movementY
       const sens = useGame.getState().settings.sens
@@ -36,11 +38,15 @@ export default function ThirdPersonCamera() {
     const wheel = (e) => { live.camDist = Math.max(3.5, Math.min(18, live.camDist + e.deltaY * 0.008)) }
     el.addEventListener('pointerdown', down)
     window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+    window.addEventListener('blur', clear)
     window.addEventListener('pointermove', move)
     el.addEventListener('wheel', wheel, { passive: true })
     return () => {
       el.removeEventListener('pointerdown', down)
       window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+      window.removeEventListener('blur', clear)
       window.removeEventListener('pointermove', move)
       el.removeEventListener('wheel', wheel)
     }
@@ -60,6 +66,11 @@ export default function ThirdPersonCamera() {
     if (driving && live.clock - live.lastDrag > 1.4 && Math.abs(live.speed) > 3) {
       const target = live.speed < -3 ? p.yaw + Math.PI : p.yaw
       live.camYaw += Math.atan2(Math.sin(target - live.camYaw), Math.cos(target - live.camYaw)) * Math.min(1, dt * 3)
+    }
+    const { f, r } = axis()
+    if (f || r) back.current = f < 0
+    else if (!driving && !live.train && cam.view !== 2 && !back.current && live.clock - live.lastDrag > 1) {
+      live.camYaw += Math.atan2(Math.sin(p.yaw - live.camYaw), Math.cos(p.yaw - live.camYaw)) * Math.min(1, dt * 2)
     }
     const height = v.h + (driving ? 0.5 : 0)
     let want = cam.view === 2 ? 0.05 : cam.view === 1 ? live.camDist + 6 : live.camDist + (driving ? 2 : 0)

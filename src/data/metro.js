@@ -1,3 +1,4 @@
+import { ROADS } from './map.js'
 // Operational Red Line (north-south), 21 stations, listed from the airport.
 export const RED_LINE = [
   'CCS International Airport', 'Amausi', 'Transport Nagar', 'Krishna Nagar', 'Singar Nagar', 'Alambagh',
@@ -21,3 +22,17 @@ export const PLAYABLE = [
   { name: 'Hazratganj', door: [-78, 14] },
   { name: 'Vishwavidyalaya', door: [-78, -354] },
 ]
+
+// Slide every entrance (and its escalator, lift and upper deck) clear of the roads.
+const onAnyRoad = (x, z) => ROADS.some((r) => {
+  const [along, across] = r.axis === 'x' ? [[x - 8, x + 8], [z - 3, z + 11]] : [[z - 3, z + 11], [x - 8, x + 8]]
+  return along[1] > r.a && along[0] < r.b && across[1] > r.c - 9 && across[0] < r.c + 9
+})
+const SHIFTS = []
+for (let dx = -45; dx <= 45; dx += 3) for (let dz = -45; dz <= 45; dz += 3) SHIFTS.push([dx, dz])
+SHIFTS.sort((a, b) => Math.hypot(...a) - Math.hypot(...b))
+for (const s of PLAYABLE) {
+  const [x, z] = s.door
+  const move = SHIFTS.find(([dx, dz]) => !onAnyRoad(x + dx, z + dz))
+  if (move) s.door = [x + move[0], z + move[1]]
+}
