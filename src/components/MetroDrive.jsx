@@ -4,10 +4,11 @@ import { RED_LINE, HINDI, PLAYABLE } from '../data/metro.js'
 import { useGame } from '../store/gameStore.js'
 import { keys, press } from '../hooks/useKeyboard.js'
 import { leaveStation } from '../game/interact.js'
+import { live } from '../game/live.js'
+import { LINE_X, GAP } from '../game/world/MetroLine.jsx'
 import { chime } from '../game/audio/audio.js'
 
 const LINE = RED_LINE.map((s) => s.name || s)
-const GAP = 400
 
 export default function MetroDrive() {
   const metro = useGame((s) => s.metro)
@@ -31,22 +32,27 @@ export default function MetroDrive() {
         s.at += dir; s.pos = 0
         useGame.getState().toast(`You overshot ${next}`, 'warn')
       }
+      live.train = { x: LINE_X + (s.at + (dir * s.pos) / GAP) * GAP }
       draw((n) => n + 1)
     }, 60)
-    return () => { clearInterval(id); press('KeyW', false); press('KeyS', false) }
+    live.train = { x: LINE_X + t.current.at * GAP }
+    live.camYaw = 0.5
+    return () => { live.train = null; clearInterval(id); press('KeyW', false); press('KeyS', false) }
   }, [dir])
   const s = t.current, next = LINE[s.at + dir], left = Math.round(GAP - s.pos)
+  const view = (yaw) => { live.camYaw = yaw; live.camPitch = 0.25 }
   const exit = () => {
+    live.train = null
     const name = PLAYABLE.some((p) => p.name === LINE[s.at]) ? LINE[s.at] : metro.station
     leaveStation(name)
   }
   const hold = (code, label) => <button onPointerDown={() => press(code, true)} onPointerUp={() => press(code, false)} onPointerLeave={() => press(code, false)}>{label}</button>
   return (
-    <div className="card wide">
+    <div className="card drivebar">
       <h3>Driving the Red Line <em>{Math.round(s.v * 2)} km/h</em></h3>
       <p>{next ? <>Next: <b>{next}</b> in {left} m. {left < 90 ? 'Brake now and stop.' : ''}</> : <b>End of the line. Well driven!</b>}</p>
       <progress max={GAP} value={s.pos} />
-      <div className="choices">{hold('KeyW', 'Power (W)')}{hold('KeyS', 'Brake (S)')}<button onClick={exit}>Get off at {LINE[s.at]}</button></div>
+      <div className="choices">{hold('KeyW', 'Power (W)')}{hold('KeyS', 'Brake (S)')}<button onClick={() => view(0)}>Side view</button><button onClick={() => view(Math.PI / 2)}>Rear view</button><button onClick={() => view(-Math.PI / 2)}>Front view</button><button onClick={exit}>Get off at {LINE[s.at]}</button></div>
       <ol className="line-map">{LINE.map((n, i) => <li key={n}>{i === s.at ? <b>🚇 {n}</b> : <span>{n}</span>} <small>{HINDI[n]}</small></li>)}</ol>
     </div>
   )

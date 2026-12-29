@@ -62,14 +62,15 @@ export default function ThirdPersonCamera() {
       live.camYaw += Math.atan2(Math.sin(target - live.camYaw), Math.cos(target - live.camYaw)) * Math.min(1, dt * 3)
     }
     const height = v.h + (driving ? 0.5 : 0)
-    const want = cam.view === 2 ? 0.05 : cam.view === 1 ? live.camDist + 6 : live.camDist + (driving ? 2 : 0)
+    let want = cam.view === 2 ? 0.05 : cam.view === 1 ? live.camDist + 6 : live.camDist + (driving ? 2 : 0)
+    if (live.train) want = 34
     const target = new THREE.Vector3(p.x, p.y + height, p.z)
     look.current.lerp(target, look.current.distanceTo(target) > 30 ? 1 : 1 - Math.exp(-18 * dt))
     const sm = (soft.current ||= { yaw: live.camYaw, pitch: live.camPitch })
     const ease = 1 - Math.exp(-22 * dt)
     sm.yaw += Math.atan2(Math.sin(live.camYaw - sm.yaw), Math.cos(live.camYaw - sm.yaw)) * ease
     sm.pitch += (live.camPitch - sm.pitch) * ease
-    if (live.flying) dist.current = 26
+    if (live.flying || live.train) dist.current = live.train ? 34 : 26
     else if (dist.current > 20) dist.current = 7
     const pitch = cam.view === 2 ? sm.pitch - 0.28 : sm.pitch
     const dir = new THREE.Vector3(-Math.sin(sm.yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(sm.yaw) * Math.cos(pitch))
