@@ -11,6 +11,7 @@ import Pedestrians, { crowdAt } from '../game/traffic/Pedestrians.jsx'
 import Metro from '../game/metro/Metro.jsx'
 import MissionMarker from '../game/missions/MissionMarker.jsx'
 import Mall from '../game/world/Mall.jsx'
+import Airport from '../game/world/Airport.jsx'
 import BusStation from '../game/world/BusStation.jsx'
 import Police from '../game/police/Police.jsx'
 import Signs from '../game/world/Signs.jsx'
@@ -96,7 +97,7 @@ export default function GameCanvas() {
     const g = useGame.getState()
     if (g.screen !== 'play') return
     if (code === 'Escape' || code === 'KeyP') {
-      if (g.panel === 'ride' || g.panel === 'arrest') return
+      if (g.panel === 'ride' || g.panel === 'arrest' || g.panel === 'drive') return
       if (g.panel) g.set({ panel: null, talk: null, metro: g.metro?.phase === 'ticket' ? null : g.metro })
       else g.set({ paused: !g.paused })
       return
@@ -139,6 +140,7 @@ export default function GameCanvas() {
           <Player />
           <Vehicles extra={extra} />
           <BusStation />
+          <Airport />
           <Mall />
           <TrafficManager />
           <Metro />

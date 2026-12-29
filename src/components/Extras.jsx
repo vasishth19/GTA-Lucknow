@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useGame } from '../store/gameStore.js'
-import { PLACES, placeNear } from '../data/places.js'
+import { PLACES, placeNear, COUNTERS, LABELS } from '../data/places.js'
 import { live } from '../game/live.js'
 import { findRoute } from '../data/route.js'
 
@@ -36,7 +36,10 @@ export function Search() {
 
 export function Shop() {
   const { bag, money, buy, set } = useGame()
-  const p = placeNear(live.player.x, live.player.z)
+  const found = placeNear(live.player.x, live.player.z)
+  const indoor = useGame((s) => s.indoor)
+  const slot = live.player.x > 2000 && found ? COUNTERS.findIndex((c) => c.item === found.item) : -1
+  const p = slot >= 0 ? { ...found, item: LABELS[indoor || 'mall'][slot], name: LABELS[indoor || 'mall'][slot] + ' counter' } : found
   if (!p) return null
   return (
     <div className="card">

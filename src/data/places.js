@@ -90,5 +90,6 @@ const SELL = { zoo: ['Zoo ticket', 80], chowk: ['Chikankari kurta', 450], aminab
 export const PLACES = [...LANDMARKS.map((l) => { const [item, price] = SELL[l.id] || ['Souvenir', 50]; return { ...l, item, price } }), ...EXTRA]
 export const COUNTERS = [['Jeans', 899], ['Sneakers', 1200], ['Perfume', 500], ['Phone cover', 200], ['Popcorn', 120], ['Cold coffee', 90]]
   .map(([item, price], i) => ({ item, price, at: [2500 + (i % 2 ? 10 : -10), 2490 + Math.floor(i / 2) * 9] }))
-export const isMall = (p) => /mall|phoenix/i.test(p.name)
+export const kindOf = (p) => (/mall|phoenix/i.test(p.name) ? 'mall' : /university|college|iim|iet|martiniere/i.test(p.name) ? 'college' : null)
+export const LABELS = { mall: ['Jeans', 'Sneakers', 'Perfume', 'Phone cover', 'Popcorn', 'Cold coffee'], college: ['Library book', 'Canteen samosa', 'ID card', 'Lab coat', 'Notes photocopy', 'Canteen chai'] }
 export const placeNear = (x, z) => x > 2000 ? COUNTERS.map((c) => ({ ...c, name: `${c.item} store`, spot: c.at })).find((c) => Math.hypot(c.at[0] - x, c.at[1] - z) < 4) : PLACES.find((p) => Math.hypot(p.spot[0] - x, p.spot[1] - z) < 12)

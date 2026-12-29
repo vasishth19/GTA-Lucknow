@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import MiniMap from './MiniMap.jsx'
 import { useGame } from '../store/gameStore.js'
+import { PLAYABLE } from '../data/metro.js'
 import { PLACES } from '../data/places.js'
 import { live } from '../game/live.js'
 
@@ -21,9 +22,10 @@ export default function MapPanel() {
       <div className="maptabs">
         <button onClick={() => setTab('game')}>Game map</button>
         <button onClick={() => setTab('google')}>Google Maps</button>
+        <button onClick={() => setTab('metro')}>Metro stations</button>
         <button onClick={() => set({ panel: null })}>✕ Close</button>
       </div>
-      {tab === 'game' ? <MiniMap full /> : <iframe className="gmap" title="Google Maps" src={embed} loading="lazy" />}
+      {tab === 'metro' ? <ol className="gmap">{PLAYABLE.map((s) => <li key={s.name}>Ⓜ {s.name} <button onClick={() => set({ waypoint: s.door, panel: null })}>Go</button></li>)}</ol> : tab === 'game' ? <MiniMap full /> : <iframe className="gmap" title="Google Maps" src={embed} loading="lazy" />}
       <p>You are near <b>{here}</b>{to && <> · going to <b>{to}</b></>} · <a href={link} target="_blank" rel="noreferrer">Open in Google Maps</a></p>
     </div>
   )

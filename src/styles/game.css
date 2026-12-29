@@ -113,3 +113,5 @@ input[type=file] { font-size: 12px; max-width: 100%; }
   .speedo { right: 8px; bottom: 220px; width: 80px; height: 80px; } .speedo b { font-size: 24px; }
   .fullmap { height: auto; width: 94vw; max-height: 70vh; }
 }
+.drivebtn { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 40; }
+ol.gmap { overflow: auto; padding: 12px 40px; } ol.gmap li { padding: 4px 0; }

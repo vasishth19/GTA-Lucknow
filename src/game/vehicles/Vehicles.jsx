@@ -15,8 +15,8 @@ const E = Math.PI / 2
 export const PARKED = [
   ['p1', 'hatchback', 12, 6, E], ['p2', 'motorcycle', 2, 6.4, E], ['p3', 'auto', -14, 6, E], ['p4', 'sedan', 34, -6, -E],
   ['p5', 'scooter', -28, 6.4, E], ['p6', 'suv', -42, -6, -E], ['p7', 'auto', -176, 246, E], ['p8', 'sedan', -150, 246, E],
-  ['p9', 'erickshaw', -226, 72, 0], ['p10', 'bus', -376, 428, 0], ['p11', 'auto', -318, 406, E], ['p12', 'motorcycle', 186, -346, E],
-  ['p13', 'suv', 390, 114, E], ['p14', 'hatchback', -444, 80, 0], ['p15', 'scooter', 10, -346, E], ['p16', 'bus', -360, 428, 0],
+  ['p9', 'erickshaw', -226, 72, 0], ['p10', 'bus', -362, 418, 0], ['p11', 'auto', -318, 406, E], ['p12', 'motorcycle', 186, -346, E],
+  ['p13', 'suv', 390, 114, E], ['p14', 'hatchback', -444, 80, 0], ['p15', 'scooter', 10, -346, E], ['p16', 'bus', -348, 418, 0],
 ]
 
 // hard collisions cost health; nobody dies, you just visit a clinic

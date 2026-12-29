@@ -1,4 +1,5 @@
-import { PLACES, isMall } from '../data/places.js'
+import { PLANE } from './world/Airport.jsx'
+import { PLACES, kindOf } from '../data/places.js'
 // Decides what "E" would do right now, and does it.
 import { live, goTo } from './live.js'
 import { useGame } from '../store/gameStore.js'
@@ -16,7 +17,15 @@ export function currentAction() {
     if (p.z > HALL.z + 6) return { type: 'leave', label: `Exit ${g.metro.station} station` }
     return { type: 'none', label: platform.doorsOpen ? 'Walk to the yellow line to board' : `Train arriving in ${platform.secondsToTrain}s — wait at the yellow line` }
   }
+  if (live.flying) return { type: 'land', label: live.flying.y < 0.5 && live.flying.v < 8 ? 'Leave the plane' : 'Land and slow down to get out' }
   if (live.vehicle) return { type: 'exit', label: Math.abs(live.speed) > 12 ? 'Slow down to get out' : 'Exit vehicle' }
+  const lift = RIDES.find((r) => Math.hypot(r.from[0] - p.x, r.from[2] - p.z) < 4 && Math.abs(r.from[1] - p.y) < 2.5)
+  if (lift) return { type: 'ride', ride: lift, label: lift.label }
+  for (const s of PLAYABLE) for (const [dx, dz, up, isLift] of [[5.5, -1, 7, false], [-5.5, 2, 2, true]]) {
+    const x = s.door[0] + dx, z = s.door[1] + dz
+    if (Math.hypot(x - p.x, z - p.z) < 3) return { type: 'up', station: s.name, label: `${isLift ? 'Lift' : 'Escalator'} up to ${s.name} platform`, ride: { from: [x, 1.2, z], to: [x, 7, z + (isLift ? 0 : up)], lift: isLift } }
+  }
+  if (Math.hypot(p.x - PLANE[0], p.z - PLANE[1]) < 9) return { type: 'fly', label: 'Fly the aeroplane' }
   let best = null
   for (const [id, v] of live.vehicles) {
     const t = v.body.translation()
@@ -24,11 +33,9 @@ export function currentAction() {
     if (d < 1.8 && (!best || d < best.d)) best = { d, type: 'enter', id, label: `Drive ${TYPES[v.type].name}` }
   }
   if (best) return best
-  if (p.x > 2000) return Math.hypot(p.x - 2500, p.z - 2514) < 3.5 ? { type: 'exit', label: 'Leave the mall' } : null
-  const mall = PLACES.find((m) => isMall(m) && Math.hypot(m.spot[0] - p.x, m.spot[1] - p.z) < 10)
+  if (p.x > 2000) return Math.hypot(p.x - 2500, p.z - 2514) < 3.5 ? { type: 'mallexit', label: 'Leave the building' } : null
+  const mall = PLACES.find((m) => kindOf(m) && (Math.hypot(m.spot[0] - p.x, m.spot[1] - p.z) < 10 || (m.pos && Math.hypot(m.pos[0] - p.x, m.pos[1] - p.z) < 48)))
   if (mall) return { type: 'mall', mall, label: `Enter ${mall.name}` }
-  const lift = RIDES.find((r) => Math.hypot(r.from[0] - p.x, r.from[2] - p.z) < 3 && Math.abs(r.from[1] - p.y) < 2.5)
-  if (lift) return { type: 'ride', ride: lift, label: lift.label }
   const car = live.traffic.find((c) => c.z < 1999 && Math.hypot(c.x - p.x, c.z - p.z) - c.len < 2.5)
   if (car) return { type: 'jack', car, label: `Snatch this ${TYPES[car.type].name}` }
   const st = PLAYABLE.find((s) => Math.hypot(s.door[0] - p.x, s.door[1] + 1.5 - p.z) < 4.5)
@@ -51,11 +58,21 @@ export function interact() {
   if (g.panel || g.paused) return
   const a = currentAction()
   if (!a) return
-  if (a.type === 'mall') {
+  if (a.type === 'fly') {
+    live.flying = { x: PLANE[0], y: 0, z: PLANE[1], yaw: Math.PI / 2, v: 0 }
+    live.camYaw = Math.PI / 2
+    g.toast('W throttle, S brake, A/D turn, Space climb, Shift descend', 'mission')
+  } else if (a.type === 'land') {
+    const f = live.flying
+    if (f.y < 0.5 && f.v < 8) { live.flying = null; goTo(f.x, f.z + 7) }
+  } else if (a.type === 'up') {
+    live.ride = { ...a.ride, t: 0, done: () => g.set({ panel: 'metro', metro: { station: a.station, phase: 'ticket' } }) }
+  } else if (a.type === 'mall') {
     live.mallDoor = a.mall.spot
+    g.set({ indoor: kindOf(a.mall) })
     goTo(2500, 2511, Math.PI)
-    g.toast(`Welcome to ${a.mall.name}. Walk to a store and press B.`, 'mission')
-  } else if (a.type === 'exit') {
+    g.toast(`Welcome to ${a.mall.name}. Walk to a counter and press B.`, 'mission')
+  } else if (a.type === 'mallexit') {
     goTo(...live.mallDoor)
   } else if (a.type === 'ride') {
     live.ride = { ...a.ride, t: 0 }

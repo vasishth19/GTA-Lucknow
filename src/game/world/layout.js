@@ -59,6 +59,7 @@ for (const r of ROADS) {
       if (Math.abs(cz - RIVER.z) < RIVER.half + hd + 16) continue
       if (cx < BOUNDS.minX + 10 || cx > BOUNDS.maxX - 10) continue
       if ([[-hw, -hd], [hw, -hd], [-hw, hd], [hw, hd], [0, 0]].some(([dx, dz]) => onRoad(cx + dx, cz + dz, PAVE))) continue
+      if (cx < -385 && cz > 418) continue // airport
       if (PLAYABLE.some((p) => Math.abs(p.door[0] - cx) < hw + 6 && Math.abs(p.door[1] - cz) < hd + 6)) continue
       if (!d && rnd() < 0.55) { TREES.push([cx, cz, 1 + rnd() * 0.5]); continue }
       const style = d?.style || 'bazaar'

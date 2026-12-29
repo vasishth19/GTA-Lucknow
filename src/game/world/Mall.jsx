@@ -2,16 +2,18 @@
 import { useMemo } from 'react'
 import { RigidBody, CuboidCollider } from '@react-three/rapier'
 import Character from '../player/Character.jsx'
-import { COUNTERS } from '../../data/places.js'
+import { useGame } from '../../store/gameStore.js'
+import { COUNTERS, LABELS } from '../../data/places.js'
 import { canvasTex } from './textures.js'
 
 const Box = ({ at, size, color }) => <mesh position={at} receiveShadow><boxGeometry args={size} /><meshStandardMaterial color={color} roughness={0.35} /></mesh>
 const WALLS = [[[2500, 3, 2482], [32, 6, 0.5]], [[2500, 3, 2518], [32, 6, 0.5]], [[2484, 3, 2500], [0.5, 6, 36]], [[2516, 3, 2500], [0.5, 6, 36]]]
 
 export default function Mall() {
-  const signs = useMemo(() => COUNTERS.map((c) => canvasTex(256, 64, (g) => {
-    g.fillStyle = '#22304a'; g.fillRect(0, 0, 256, 64); g.fillStyle = '#ffd86b'; g.font = 'bold 30px sans-serif'; g.textAlign = 'center'; g.fillText(c.item, 128, 42, 240)
-  })), [])
+  const kind = useGame((s) => s.indoor) || 'mall'
+  const signs = useMemo(() => LABELS[kind].map((name) => canvasTex(256, 64, (g) => {
+    g.fillStyle = '#22304a'; g.fillRect(0, 0, 256, 64); g.fillStyle = '#ffd86b'; g.font = 'bold 30px sans-serif'; g.textAlign = 'center'; g.fillText(name, 128, 42, 240)
+  })), [kind])
   return (
     <>
       <RigidBody type="fixed" colliders={false}>

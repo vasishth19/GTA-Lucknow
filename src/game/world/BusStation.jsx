@@ -18,9 +18,9 @@ export default function BusStation() {
     if (!r) return
     r.t = Math.min(1, r.t + dt / 3)
     const at = r.from.map((v, i) => v + (r.to[i] - v) * r.t)
-    if (r.lift) cab.current.position.y = 1.5 + at[1] - 1.2
+    if (r.lift && r.from[0] === -306) cab.current.position.y = 1.5 + at[1] - 1.2
     goTo(at[0], at[2], 0, at[1] + 0.2)
-    if (r.t === 1) live.ride = null
+    if (r.t === 1) { live.ride = null; r.done?.() }
   })
   return (
     <>

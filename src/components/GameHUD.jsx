@@ -1,3 +1,4 @@
+import MetroDrive from './MetroDrive.jsx'
 import MapPanel from './MapPanel.jsx'
 import { useEffect, useState } from 'react'
 import { useGame } from '../store/gameStore.js'
@@ -96,7 +97,8 @@ export default function GameHUD() {
       {panel === 'arrest' && <Arrest />}
       {panel === 'map' && <MapPanel />}
       {panel === 'talk' && <Talk />}
-      {panel === 'metro' && <Ticket />}
+      {panel === 'metro' && <><Ticket /><button className="drivebtn" onClick={() => set({ panel: 'drive' })}>🚇 Drive the metro yourself</button></>}
+      {panel === 'drive' && <MetroDrive />}
       {panel === 'ride' && <Ride />}
       {paused && <Pause />}
       {settings.touch && !panel && !paused && <TouchControls />}
