@@ -20,7 +20,7 @@ const GROUPS = [
 
 export default function MainMenu() {
   const hasSave = useGame((s) => s.hasSave)
-  const [view, setView] = useState('places')
+  const [view, setView] = useState(null)
   const go = (fn) => () => { startAudio(); useGame.getState()[fn]() }
   const play = go(hasSave ? 'continueGame' : 'newGame')
   useEffect(() => {
@@ -28,9 +28,9 @@ export default function MainMenu() {
     window.addEventListener('keydown', esc)
     return () => window.removeEventListener('keydown', esc)
   }, [])
-  const tab = (id, name) => <button className={view === id ? 'on' : ''} onClick={() => setView(id)}>{name}</button>
+  const tab = (id, name) => <button className={view === id ? 'on' : ''} onClick={() => setView(view === id ? null : id)}>{name}</button>
   return (
-    <div className="lk">
+    <div className="lk" style={view ? undefined : { background: 'linear-gradient(90deg, rgba(8,8,12,.85), rgba(8,8,12,0) 55%)' }}>
       <aside>
         <h1>{BRAND.first} <span>{BRAND.second}</span></h1>
         <div className="author">Built by <b>Vansh Chaturvedi</b></div>
